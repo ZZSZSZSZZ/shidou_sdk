@@ -10,8 +10,8 @@ namespace shidou::robot {
 
 constexpr std::chrono::milliseconds kEnableTimeout{5000};
 constexpr std::chrono::milliseconds kStopTimeout{5000};
-// A mode switch is queued by the robot until the current motion settles, so
-// the budget has to cover that wait as well as the state transition itself.
+// A mode switch is applied by the robot's control thread on its next tick;
+// the budget covers that application as well as the state transition itself.
 constexpr std::chrono::milliseconds kModeSwitchTimeout{10000};
 constexpr std::chrono::milliseconds kGetStateTimeout{5000};
 // One asset fetch is one service round trip. The default matches the state

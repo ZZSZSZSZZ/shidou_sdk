@@ -15,8 +15,10 @@
 #include "shidou/msg/joint_feedback.h"
 #include "shidou/msg/joint_mit_target.h"
 #include "shidou/msg/joint_position_target.h"
+#include "shidou/msg/pushrod_target.h"
 #include "shidou/msg/run_command.h"
 #include "shidou/msg/string_msg.h"
+#include "shidou/msg/wheel_target.h"
 
 namespace shidou::msg {
 
@@ -87,16 +89,34 @@ inline bool BodyTarget::Encode(codec::WriteBuffer& out) const {
     // cover the first element of each non-empty sequence, whose length
     // prefix can leave the cursor misaligned the same way.
     return codec::WriteSeq(out, wheel_ids) && codec::WriteSeq(out, velocities) &&
-           codec::WriteSeq(out, max_currents) && codec::WriteU32Aligned(out, pushrod_id) &&
-           codec::WriteF64Aligned(out, position) && codec::WriteF64Aligned(out, velocity) &&
-           codec::WriteF64Aligned(out, acceleration);
+           codec::WriteU32Aligned(out, pushrod_id) && codec::WriteF64Aligned(out, position) &&
+           codec::WriteF64Aligned(out, velocity) && codec::WriteF64Aligned(out, acceleration);
 }
 
 inline bool BodyTarget::Decode(codec::ReadCursor& in) {
     return codec::ReadSeq(in, wheel_ids) && codec::ReadSeq(in, velocities) &&
-           codec::ReadSeq(in, max_currents) && codec::ReadU32Aligned(in, pushrod_id) &&
-           codec::ReadF64Aligned(in, position) && codec::ReadF64Aligned(in, velocity) &&
-           codec::ReadF64Aligned(in, acceleration);
+           codec::ReadU32Aligned(in, pushrod_id) && codec::ReadF64Aligned(in, position) &&
+           codec::ReadF64Aligned(in, velocity) && codec::ReadF64Aligned(in, acceleration);
+}
+
+inline bool WheelTarget::Encode(codec::WriteBuffer& out) const {
+    return codec::WriteSeq(out, ids) && codec::WriteSeq(out, velocities);
+}
+
+inline bool WheelTarget::Decode(codec::ReadCursor& in) {
+    return codec::ReadSeq(in, ids) && codec::ReadSeq(in, velocities);
+}
+
+inline bool PushrodTarget::Encode(codec::WriteBuffer& out) const {
+    // id leaves the cursor 4-aligned; position is the first 8-byte member,
+    // so it goes through the aligned helper and takes the CDR pad.
+    return codec::WriteU32Aligned(out, id) && codec::WriteF64Aligned(out, position) &&
+           codec::WriteF64Aligned(out, velocity) && codec::WriteF64Aligned(out, acceleration);
+}
+
+inline bool PushrodTarget::Decode(codec::ReadCursor& in) {
+    return codec::ReadU32Aligned(in, id) && codec::ReadF64Aligned(in, position) &&
+           codec::ReadF64Aligned(in, velocity) && codec::ReadF64Aligned(in, acceleration);
 }
 
 inline bool GripperTarget::Encode(codec::WriteBuffer& out) const {

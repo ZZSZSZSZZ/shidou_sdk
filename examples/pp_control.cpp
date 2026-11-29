@@ -159,15 +159,15 @@ int SweepJoints(shidou::robot::Robot& robot) {
     }
 
     // 先使能，并把保持律选成 PP：落点仍是 ENABLED，只是停住时由驱动的位置闭环
-    // 保持实测位置（不锁定目标，被推开就停在新位置）。从 STOP 出发必须走这一步：
+    // 锁存进入时的位姿（被推开就停在原地）。从 STOP 出发必须走这一步：
     // STOP 下 SetMode 回 busy，因为模式态自己不会使能。
     const shidou::robot::Result enabled = robot.Enable(shidou::robot::ControlMode::kPp);
     if (!enabled) {
         std::printf("Enable(PP): %s\n", enabled.message.c_str());
         return 1;
     }
-    // 再切 PP 状态：保持律已经是 PP，SetMode 只剩状态迁移，不再重复那段停驱动 →
-    // 写电机模式 → 重新使能的序列。切换排队到当前运动停稳后执行。
+    // 再切 PP 状态：保持律已经是 PP，SetMode 只剩状态迁移，不再补使能。切换受理后
+    // 下一拍就地执行，不等运动停稳。
     const shidou::robot::Result switched = robot.SetMode(shidou::robot::ControlMode::kPp);
     if (!switched) {
         std::printf("SetMode(PP): %s\n", switched.message.c_str());
@@ -182,8 +182,8 @@ int SweepJoints(shidou::robot::Robot& robot) {
         }
     }
 
-    // 回到 ENABLED：同样带上 PP 词元，停住时由驱动位置闭环保持实测位置，不会弹回
-    // 扫动前的位置。最后一程刚结束时手臂可能还在动，机器人回 rejected_moving，
+    // 回到 ENABLED：同样带上 PP 词元，停住时由驱动位置闭环锁存进入时的位姿，不会
+    // 弹回扫动前的位置。最后一程刚结束时手臂可能还在动，机器人回 rejected_moving，
     // Enable 自动重发，停稳后落到 ENABLED。
     const shidou::robot::Result held = robot.Enable(shidou::robot::ControlMode::kPp);
     if (!held) {

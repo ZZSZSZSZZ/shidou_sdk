@@ -62,6 +62,10 @@ inline constexpr const char* kTargetPosition = "arm_control_node/target_joint_po
 inline constexpr const char* kTargetMit = "arm_control_node/target_joint_mit";
 inline constexpr const char* kTargetGripper = "arm_control_node/target_gripper";
 inline constexpr const char* kTargetBody = "arm_control_node/target_body";
+// The split body topics (robot 3.5.8): the wheel and pushrod halves
+// of BodyTarget on topics of their own.
+inline constexpr const char* kTargetWheels = "arm_control_node/target_wheels";
+inline constexpr const char* kTargetPushrod = "arm_control_node/target_pushrod";
 inline constexpr const char* kServiceGetState = "arm_control_node/get_state";
 // The robot's only source of control modes (enable / disable / set_mode).
 inline constexpr const char* kServiceRunCommand = "arm_control_node/run_command";
@@ -96,6 +100,10 @@ inline constexpr TargetSpec<msg::GripperTarget> kTargetGripperSpec{topics::kTarg
                                                                    comm::Reliability::kBestEffort};
 inline constexpr TargetSpec<msg::BodyTarget> kTargetBodySpec{topics::kTargetBody,
                                                              comm::Reliability::kBestEffort};
+inline constexpr TargetSpec<msg::WheelTarget> kTargetWheelsSpec{
+    topics::kTargetWheels, comm::Reliability::kBestEffort};
+inline constexpr TargetSpec<msg::PushrodTarget> kTargetPushrodSpec{
+    topics::kTargetPushrod, comm::Reliability::kBestEffort};
 
 class Robot {
 public:
@@ -140,29 +148,33 @@ public:
     // through this call. While a mode state is running targets, an enable
     // that would pull the control law out from under it is answered
     // rejected_moving; Enable() resends it until the timeout, so returning
-    // success still means the robot is in ENABLED.
+    // success still means the robot is in ENABLED. Feedback admission: with
+    // any registered arm motor silent for 500 ms (or reporting communication
+    // loss), the robot answers busy naming those motors; that refusal is not
+    // resent - the value carries the robot's receipt.
     Result Enable(std::chrono::milliseconds timeout = kEnableTimeout);
     Result Stop(std::chrono::milliseconds timeout = kStopTimeout);
-    // Switches the control mode. The robot queues the switch until the
-    // current motion settles, then moves to the mode's state; this call
+    // Switches the control mode. The robot's control thread applies the
+    // switch on its next tick, then moves to the mode's state; this call
     // waits for that state. In STOP the robot answers busy: SetMode never
-    // enables the arm - call Enable() first. The switch itself stops the
-    // drives, writes their control mode and re-enables them (a drive only
-    // accepts a new mode while disabled), so the arm briefly loses torque
-    // while the robot runs that sequence.
+    // enables the arm - call Enable() first. Writing the mode and
+    // re-enabling the drives (a drive only accepts a new mode while
+    // disabled) means the arm briefly loses torque while the robot runs
+    // that sequence.
     Result SetMode(ControlMode mode, std::chrono::milliseconds timeout = kModeSwitchTimeout);
     // The enable edge with the hold law chosen. The robot enables the arm
     // and lands it in ENABLED exactly like Enable(), but ENABLED then holds
-    // in place with `mode`: mit damps velocity, csp/pp leave the drives'
-    // own position loop holding at the measured position (not a latched
-    // setpoint - if the arm is pushed aside it stays there). No target
+    // in place with `mode`: mit damps velocity, csp/pp latch the measured
+    // position on entry and the drives' own position loop holds that
+    // setpoint (csp recovers from a push, pp stays put). No target
     // topic is accepted in ENABLED. SetMode is still the only way into a
     // mode state; Enable(mode) followed by SetMode(mode) then only changes
     // state, because the drives already run that law (no extra re-enable).
     // The token faces the same gates as SetMode: an unknown law, or one
     // this arm cannot run, refuses the whole command with unsupported_mode.
     // While a mode state is moving, an enable that would land in ENABLED is
-    // answered rejected_moving and resent like Enable().
+    // answered rejected_moving and resent like Enable(); the feedback
+    // admission applies here too.
     Result Enable(ControlMode mode, std::chrono::milliseconds timeout = kEnableTimeout);
 
     // Target streams (best_effort, newest wins). The value reports this
@@ -178,8 +190,13 @@ public:
     // joint targets. Sending a target never changes the mode. Gripper targets
     // act in the three mode states; body targets depend on those components
     // being configured, and the body component applies its own state rules on
-    // top of that. A joint target whose `sequence` is 0 goes out with this
-    // robot's own increasing number instead: the robot drops frames whose
+    // top of that (wheel targets in the three mode states, pushrod targets in
+    // ENABLED and the three mode states; the wheel stream carries a 500 ms
+    // dead man, the pushrod stream latches). A body domain must be driven
+    // through one form at a time: SendBodyTarget and the matching split
+    // stream are last-write-wins on the robot and overwrite each other
+    // silently if mixed. A joint target whose `sequence` is 0 goes out with
+    // this robot's own increasing number instead: the robot drops frames whose
     // sequence does not advance, and a caller that does not run an ordering
     // scheme of its own gets that protection for free. A non-zero sequence
     // is sent as given.
@@ -188,6 +205,11 @@ public:
     Result SendJointPositionTarget(const msg::JointPositionTarget& target);
     Result SendGripperTarget(const msg::GripperTarget& target);
     Result SendBodyTarget(const msg::BodyTarget& target);
+    // The split body streams: the wheel and pushrod halves of BodyTarget on
+    // their own topics, for a controller that drives one domain without
+    // speaking for the other. Same best_effort rule as the other targets.
+    Result SendWheelTarget(const msg::WheelTarget& target);
+    Result SendPushrodTarget(const msg::PushrodTarget& target);
 
     // get_state service call merged with the telemetry cache snapshot. The
     // value reports this call: "not ready", or the client's failure.
@@ -334,6 +356,8 @@ private:
     std::shared_ptr<comm::ZenohPublisher<msg::JointPositionTarget>> pos_pub_;
     std::shared_ptr<comm::ZenohPublisher<msg::GripperTarget>> grip_pub_;
     std::shared_ptr<comm::ZenohPublisher<msg::BodyTarget>> body_pub_;
+    std::shared_ptr<comm::ZenohPublisher<msg::WheelTarget>> wheels_pub_;
+    std::shared_ptr<comm::ZenohPublisher<msg::PushrodTarget>> pushrod_pub_;
     std::shared_ptr<comm::ZenohClient<msg::GetStateRequest, msg::GetStateResponse>>
         get_state_cli_;
     std::shared_ptr<comm::ZenohClient<msg::RunCommandRequest, msg::RunCommandResponse>>

@@ -175,8 +175,8 @@ int SweepJoints(shidou::robot::Robot& robot) {
         std::printf("Enable(MIT): %s\n", enabled.message.c_str());
         return 1;
     }
-    // 再切 MIT 状态：保持律已经是 MIT，SetMode 只剩状态迁移，不再重复那段停驱动 →
-    // 写电机模式 → 重新使能的序列。切换排队到当前运动停稳后执行。
+    // 再切 MIT 状态：保持律已经是 MIT，SetMode 只剩状态迁移，不再补使能。切换受理后
+    // 下一拍就地执行，不等运动停稳。
     const shidou::robot::Result switched = robot.SetMode(shidou::robot::ControlMode::kMit);
     if (!switched) {
         std::printf("SetMode(MIT): %s\n", switched.message.c_str());

@@ -9,7 +9,7 @@
 //                        refuses the whole command.
 //             "disable"  disable immediately; always accepted
 //             "set_mode" enter the mode named in `mode` (mit / csp / pp),
-//                        queued until the current motion settles
+//                        applied on the next control tick, no settle wait
 //
 // Response: `accepted` plus a code (ok / rejected_moving / unsupported_mode /
 // busy) and a human-readable message. The layout mirrors the robot-side

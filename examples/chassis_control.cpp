@@ -19,7 +19,6 @@ namespace {
 
 constexpr std::chrono::milliseconds kPeriod{10};      // 目标下发周期：10 ms = 100 Hz
 constexpr std::array<uint32_t, 2> kWheelIds{18, 19};  // 轮毂电机号（示例值，按实机核对）
-constexpr double kMaxCurrent = 5.0;                   // 每轮电流上限 A（示例值）
 constexpr double kSpeed = 0.5;                        // 轮速幅值 rad/s（示例值）
 
 // 一段动作：按 speed 持续下发 hold 秒，标签只用于打印。
@@ -35,12 +34,11 @@ constexpr std::array<Segment, 3> kSegments{{
     {"reverse", -kSpeed, 2.0},
 }};
 
-// 下发一帧轮速（rad/s）：各轮同速、电流上限取示例值；顶杆字段留空 = 本帧不动顶杆。
+// 下发一帧轮速（rad/s）：各轮同速；顶杆字段留空 = 本帧不动顶杆。
 shidou::robot::Result SendWheels(shidou::robot::Robot& robot, double speed) {
     shidou::msg::BodyTarget target;
     target.wheel_ids.assign(kWheelIds.begin(), kWheelIds.end());
     target.velocities.assign(kWheelIds.size(), speed);
-    target.max_currents.assign(kWheelIds.size(), kMaxCurrent);
     return robot.SendBodyTarget(target);
 }
 

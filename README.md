@@ -102,13 +102,15 @@ Windows 运行示例时依赖 `zenohc.dll`（构建时会自动复制到 exe 旁
 - `chassis_control` 在段内按固定周期持续下发轮速：机器人侧 500 ms 收不到新消息就把轮速归零，
   发一帧就等不会产生运动。
 - 关节目标只在对应的模式态（MIT / CSP / PP）生效，目标不会切换模式；模式切换只能经
-  机器人端的 `run_command` 服务，且进入模式态只有 `SetMode(mode)` 一条路：它排队到当前
-  运动停稳后执行，执行时机器人先停驱动、写电机模式、再重新使能，机械臂短暂失去力矩。
+  机器人端的 `run_command` 服务，且进入模式态只有 `SetMode(mode)` 一条路：它受理后由
+  控制线程下一拍就地执行，换律带一次写电机模式 → 重新使能，机械臂短暂失去力矩。
   `Enable(mode)` 不是进模式态的捷径——落点恒为 ENABLED，词元选的是停在原地时跑的控制律
-  （mit 速度阻尼，csp / pp 由驱动位置闭环按实测位置保持）；先 `Enable(mode)` 再
-  `SetMode(mode)` 时切换只剩状态迁移，不走那段失能序列。STOP 下 `set_mode` 回 `busy`，
+  （mit 速度阻尼，csp / pp 锁存进入时的位姿）；先 `Enable(mode)` 再
+  `SetMode(mode)` 时切换只剩状态迁移，不再补使能。STOP 下 `set_mode` 回 `busy`，
   所以从 STOP 或 ENABLED 进模式态是两步：先 `Enable()`（可带同一个词元），再
-  `SetMode(mode)`。能力按臂型裁剪：
+  `SetMode(mode)`。臂反馈不新鲜（在册臂电机 500 ms 无帧或通信丢失）时 `Enable`
+  回 `busy` 并点名电机——这不是可重发的 `rejected_moving`，确认手臂供电与连线
+  后重试。能力按臂型裁剪：
   灵足支持 mit / csp / pp，EYOU 支持 csp / pp，不支持的模式会被拒绝（`unsupported_mode`，
   `SetMode` 与带同名词元的 `Enable` 都过这道门）。
   `pp_control` 用的 PP 两族臂都支持（`mit_control` 只适用于灵足臂）。
@@ -130,7 +132,7 @@ C++17、第三方依赖与 zenoh 链接项随 `shidou::core` 自动传播。
 // 地址与 namespace 是标识一台机器人的那一对；句柄自开会话，随作用域关闭。
 shidou::robot::Robot robot("<robot-ip>:7447", "robot168");
 // robot.Ready() / Enable() / Enable(mode) / SetMode() / SendJoint*Target() /
-// SendBodyTarget() / GetRobotState()
+// SendBodyTarget() / SendWheelTarget() / SendPushrodTarget() / GetRobotState()
 ```
 
 ## 注意事项
@@ -139,6 +141,13 @@ shidou::robot::Robot robot("<robot-ip>:7447", "robot168");
   机器人据此丢弃乱序迟到的旧帧；自行填非零值时原样发出——该值必须逐帧递增，且一个话题
   只应有一个发布者。自己构造帧时必须包含这 4 字节（目标帧比 3.5.1 及更早的机器人多出
   `sequence`，两端不能混用同一目标话题）
+- 身体目标 `BodyTarget` 自本载荷起去掉 `max_currents` 序列（ABI 11）：上一代载荷
+  （ABI 10，含已发布的 v2.5.0）与 3.5.8 及更新的机器人不能混用 `target_body`，
+  帧会整体错位；本载荷发给 3.5.7 及更早的机器人同样错位
+- 身体目标也可经拆分话题下发：`SendWheelTarget`（`target_wheels`，轮速）与
+  `SendPushrodTarget`（`target_pushrod`，顶杆位置），3.5.8 起的机器人订阅；复合的
+  `SendBodyTarget` 仍在。同一个身体域不要同时用两种形式驱动（机器人按域
+  last-write-wins，混发会静默打架）
 - 预编译库为 Release-only，由 GitHub Actions 流水线构建，Windows 两个基线与 Linux
   分列：Windows x64 为 VS2022（v143 工具集）；Windows ARM64 为 VS2026（MSVC 14.51
   工具集——该 arm64 镜像不提供 VS2022，无法与 x64 侧对齐）；Linux 两个架构
