@@ -1,0 +1,75 @@
+// proto/shidou/v1/nav.proto
+syntax = "proto3";
+package shidou.v1;
+
+import "shidou/v1/common.proto";
+
+message Pose2D { double x = 1; double y = 2; double yaw = 3; }
+
+message NavPoseState {
+  uint64 mono_time_ns     = 1;
+  string map_frame        = 2;
+  Pose pose_3d            = 3;
+  Twist velocity_body     = 4;
+  bool relocalized        = 5;
+  float localization_score = 6;
+}
+
+message NavGoalRequest {
+  Pose2D goal         = 1;
+  string map_id       = 2;
+  double max_vel_mps  = 3;
+  double goal_tol_m   = 4;
+}
+
+message NavStatus {
+  uint64 mono_time_ns       = 1;
+  string nav_state          = 2; // "IDLE" | "PLANNING" | "NAVIGATING" | "RECOVERY" | "SUCCEEDED" | "FAILED"
+  Pose2D current_goal       = 3;
+  float distance_remaining_m = 4;
+  string active_action_id   = 5;
+}
+
+// L4 shidou.cap.slam RPC 契约
+message SlamStartMappingRequest { string map_id = 1; bool clear_existing = 2; }
+message SlamSaveMapRequest      { string map_id = 1; string note = 2; }
+message SlamLoadMapRequest      { string map_id = 1; }
+message SlamRelocalizeRequest   { Pose2D initial_hint = 1; bool global_search = 2; }
+message SlamMapMeta {
+  string map_id          = 1;
+  string sha256          = 2;
+  uint64 size_bytes      = 3;
+  float  resolution_m    = 4;
+  uint64 updated_wall_ns = 5;
+}
+message SlamGetMapResponse {
+  SlamMapMeta meta       = 1;
+  string      maps_rel_path = 2; // /var/lib/shidou/maps/<rel_path>
+}
+
+// L4 shidou.cap.perception 话题与 RPC 契约 (shidou/perception/detections)
+message Detection3D {
+  string class_name  = 1;
+  uint32 class_id    = 2;
+  float  score       = 3;
+  Pose   center_pose = 4;
+  Vector3 bbox_size_m = 5;
+  string frame_id    = 6;
+  uint64 track_id    = 7;
+}
+message DetectionList {
+  uint64 mono_time_ns             = 1;
+  string camera_id                = 2;
+  string task_name                = 3;
+  repeated Detection3D detections = 4;
+}
+message PerceptionSetTaskRequest { string task_name = 1; string params_json = 2; }
+
+// L4 能力插件统一健康探针响应 (shidou/rpc/{slam,nav,perception}/health)
+message CapabilityHealthResponse {
+  bool   ready          = 1;
+  string app_id         = 2;
+  string state          = 3;
+  uint64 mono_time_ns   = 4;
+  uint32 last_fault_code = 5;
+}

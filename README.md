@@ -1,165 +1,307 @@
-# ShiDou SDK
+# Shidou SDK (`shidou_sdk`)
 
-使用 Eclipse Zenoh 为底层通信协议的高性能、跨平台 C++ 机器人客户端。
+Official off-board client SDKs for Shidou v4 gateways, generated on top of the
+single-source `shidou_spec` contract:
 
-## 目录结构
+| Language | Location | Binding | Transport |
+| --- | --- | --- | --- |
+| C++20 | `sdk/cpp` | hand-written C++20 library (`shidou_sdk` static lib) | OpenSSL TLS 1.3 + JSON-line control plane |
+| Python | `sdk/python` | pure-Python client + optional `nanobind` 2.x native extension | standard library `ssl` socket |
+| Rust | `sdk/rust` | `shidou-sdk` crate (`shidou_sdk` lib + examples) | `rustls` + `ring` |
 
-```
-GETTING_STARTED.md # 快速上手：按顺序跑通七个示例
-CMakeLists.txt   # 构建示例（可用 SHIDOU_BUILD_EXAMPLES=OFF 关闭）
-include/         # shidou_core 头文件 + spdlog / zenoh-cpp / zenoh-c 头文件
-lib/win/         # Windows（VS2022 x64 Release）：shidou_core.lib + zenoh-c 库与 cmake 配置
-lib/win-arm64/   # Windows（VS2026 ARM64 Release）：同上，arm64 版本
-lib/linux/       # Linux（Ubuntu 22.04 x86_64 Release）：libshidou_core.a + zenoh-c 库与 cmake 配置
-lib/linux-arm64/ # Linux（Ubuntu 22.04 aarch64 Release）：同上，aarch64 版本
-bin/win/         # zenohc.dll（x64）
-bin/win-arm64/   # zenohc.dll（arm64）
-examples/        # 控制示例（set_fsm / mit_control / pp_control / pushrod_control /
-                 # chassis_control / get_state / get_joint）
-```
+All three clients share the same contract constants (`PROTOCOL_MAJOR`,
+`SCHEMA_HASH`, `SPEC_SEMVER`), handshake rules, lease semantics, asset cache
+layout and streaming behavior. None of them is ever deployed on the robot: SDKs
+run off-board (L5 host / workstation) and connect to `shidou_gateway` over the
+LAN (`:7443` control, `:8443` HTTPS asset plane).
 
-## 构建示例
+## Quick start
 
-### Windows x64（VS2022）
-
-```bat
-cmake -S . -B build
-cmake --build build --config Release
-```
-
-### Windows ARM64（VS2026）
-
-```bat
-:: 先进入 ARM64 本机工具命令提示符，或先执行
-:: "<VS 安装目录>\VC\Auxiliary\Build\vcvarsall.bat" arm64
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build build
-```
-
-ARM64 载荷由 VS2026 工具集构建；该基线下 CMake 没有 Visual Studio 2026 生成器，
-因此用 Ninja 单配置构建。
-
-### Linux（Ubuntu 22.04）
+Build and test everything from a source checkout (or from an exported bundle,
+which mirrors the same layout):
 
 ```bash
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build -j$(nproc)
+# C++20 (host only; skipped when cross-compiling for the board)
+cmake -S . -B build/host -G Ninja
+cmake --build build/host --target shidou_sdk_cpp_tests \
+  shidou_sdk_cpp_example_01_connect shidou_sdk_cpp_example_02_query_state \
+  shidou_sdk_cpp_example_03_capabilities shidou_sdk_cpp_example_04_subscribe \
+  shidou_sdk_cpp_example_05_assets shidou_sdk_cpp_example_06_robot_motion \
+  shidou_sdk_cpp_example_07_lease_actuators shidou_sdk_cpp_example_08_cartesian_and_presets \
+  shidou_sdk_cpp_example_09_gripper_lift_chassis shidou_sdk_cpp_example_10_modes_and_recovery \
+  shidou_sdk_cpp_example_11_impedance_and_servo shidou_sdk_cpp_example_12_diagnostics_and_faults
+ctest --test-dir build/host --output-on-failure -R shidou_sdk_cpp_unit
+
+# Rust
+cargo test -p shidou-sdk --locked
+cargo build -p shidou-sdk --examples --locked
+
+# Python (install wheel with bundled shidou_spec)
+pip install ./sdk/python
+python -c "import shidou_sdk; print(shidou_sdk.SCHEMA_HASH)"
 ```
 
-平台选择：CMake 按 `CMAKE_SYSTEM_PROCESSOR` 自动选取本平台的 `lib/<平台>/` 与
-`bin/<平台>/`（Windows x64 → `lib/win/`、`bin/win/`；Windows ARM64 →
-`lib/win-arm64/`、`bin/win-arm64/`；Linux x86_64 / aarch64 → `lib/linux/` 或
-`lib/linux-arm64/`），命令行相同；目标处理器不在支持列表内时配置阶段即报错。在
-x86_64 主机上为 aarch64 交叉构建需自备交叉工具链（本仓不含工具链文件）。
+Per-language guides:
 
-Windows 运行示例时依赖 `zenohc.dll`（构建时会自动复制到 exe 旁；但手动部署时需手动放
-到 exe 同目录或加入 PATH）。
+- [sdk/cpp/README.md](cpp/README.md)
+- [sdk/python/README.md](python/README.md)
+- [sdk/rust/README.md](rust/README.md)
 
-## 运行示例
+## Small examples
 
-可执行文件在构建目录下（Windows x64：`build/Release/`；Windows ARM64 与 Linux：
-`build/`）。运行前机器人侧 zenoh 桥须已在监听，且 namespace 与桥配置一致。先用只读的
-`get_state` 确认连通：
+Each language ships twelve standalone examples (`01_connect` through
+`12_diagnostics_and_faults`), and Python also ships `13_calibration.py`, in
+order from simple to advanced. Every file is self-contained: no shared helper
+module and only the flags needed for that task.
+
+| Example | What it shows |
+| --- | --- |
+| `01_connect` | Connect with `Robot` over TLS 1.3 and print handshake identity (read-only) |
+| `02_query_state` | Read global state, fault summary, readiness, E-STOP flag and `--joints` (read-only) |
+| `03_capabilities` | Print model, group modes, `has_brake`, driver info and joint limits (`--group`) (read-only) |
+| `04_subscribe` | Receive live global state and online motion feedback via callbacks or `--poll`, plus drop stats (read-only) |
+| `05_assets` | Download model assets once, then reuse local cache (`--cache-dir` optional) (read-only) |
+| `06_robot_motion` | High-level `Robot` facade: `--group`/`--delta`, `action_status` polling, `has_brake`-aware cleanup |
+| `07_lease_actuators` | Low-level `RobotClient`: undelegated lease, `--mode`, 50 Hz streaming loop, lease stats |
+| `08_cartesian_and_presets` | Named preset + Cartesian pose move using non-throwing `CommandResult` checks |
+| `09_gripper_lift_chassis` | Gripper open/close, gentle relative lift target and chassis 250 ms deadman velocity stream |
+| `10_modes_and_recovery` | Damping/zero-torque/teach transitions, typed errors, E-STOP and group `clear_fault` recovery |
+| `11_impedance_and_servo` | Session-level MIT impedance streaming, Cartesian servo and multi-waypoint trajectories |
+| `12_diagnostics_and_faults` | Read-only identity, ownership, gateway, sensors, controllers, actions, fault history and diagnostics |
+| `13_calibration.py` | Python only: decoupled zero-offset calibration, asymmetric end-stop limit calibration and rollback |
+
+Connecting for the first time (connect directly without certificate arguments;
+override trust at runtime with `SHIDOU_GATEWAY_CERT_PATH` to pin a gateway
+certificate or `SHIDOU_DEVICE_CA` to use a custom CA):
 
 ```bash
-./get_state 192.168.168.168:7447
+# Python (install once with: pip install ./sdk/python)
+python sdk/python/examples/01_connect.py gateway.local
+# C++ (CMake target shidou_sdk_cpp_example_<name>)
+./build/host/bin/shidou_sdk_cpp_example_01_connect gateway.local
+# Rust (Cargo example <name>)
+cargo run -p shidou-sdk --example 01_connect -- gateway.local
 ```
 
-它只查询状态、不下发任何目标；`get_joint` 也只读关节反馈。第一次上手建议按这个顺序，
-前两个不会让机器人产生运动：
+(When running Python examples directly from an uninstalled source checkout,
+prefix with `PYTHONPATH=sdk/python` on Linux/macOS or set
+`$env:PYTHONPATH = "sdk/python"` in PowerShell.)
 
-1. `get_state`：只查询状态，确认地址与 namespace；
-2. `set_fsm`：看清 STOP 与 ENABLED 的区别，切换本身不产生运动；
-3. `pp_control`：第一次运动，每条臂的末端电机走 `+0.3 rad` 再回到原位；
-4. `mit_control`（仅灵足臂）/ `pushrod_control` / `chassis_control`：按机型选一个。
+Replace `01_connect` with any of the example names. Run any example with
+`--help` to see its flags. Exit codes are `0` for success, dry run or skip, `2`
+for invalid arguments, and `1` for SDK/runtime errors.
 
-每一步的讲解、输出对照与常见问题见 [GETTING_STARTED.md](GETTING_STARTED.md)。
+Safety defaults:
 
-共同约定：
+- `01_connect` through `05_assets` and `12_diagnostics_and_faults` always
+  connect as a read-only `viewer` and never acquire leases or enable motors.
+- `06` through `11` first run a read-only preflight. Without `--allow-motion`
+  they print a dry-run line and exit 0 without enabling. `13_calibration.py`
+  likewise requires `--allow-calibration`. If the requested group is missing
+  or the robot is in a stop/fault state, they print `Skipped: ...` and exit 0.
+- `06` and `07` accept `--group left_arm|right_arm` and `--delta RAD` (default
+  `0.03`, validated in `(0, 0.2]`). Direct L1 streaming in `07` uses
+  `delegated=false` and a 50 Hz cosine ramp to stay inside the 100 ms arm
+  deadman window.
+- Cleanup always runs, including on errors: damping soft-landing when
+  supported on arms/grippers, direct disable on lift, stop + disable on
+  chassis, lease release and connection close.
+- `stop_before_release = true` calls `shidou/rpc/control/stop` to soft-stop each
+  leased group into `HOLD` before releasing the lease (it never commands zero).
 
-- 示例接受两个可选参数：`[<ip>:<port>]` 与 `[namespace]`；示例自身的参数（如
-  `pushrod_control` 的 `[target_mm]`）在前。省略时使用缺省值。
-- 出厂默认 `robot_address` 为 `192.168.168.168:7447`，出厂默认 namespace 为 `robot168`。namespace 与桥
-  不一致时示例收不到数据；桥未启用 namespace 时传空串：`set_fsm <ip>:<port> ""`。
-- `<ip>:<port>` 为机器人侧 zenoh 桥的监听地址与端口。
-- 示例不带 `--help`，只演示功能本身；参数顺序以上表与源码为准。
-- 运动示例运行即下发目标，不做回车确认；运行前请确保机器人周围安全。
+## Two-layer API overview
 
-| 示例 | 作用 | 用法 |
-| --- | --- | --- |
-| `get_state` | 一次取回机器人状态并逐字段打印 | `get_state [<ip>:<port>] [namespace]` |
-| `get_joint` | 每 500 ms 打印一帧关节反馈，共 10 帧、5 秒；逐电机打印位置、速度、力矩、使能、在线、报警码与温度 | `get_joint [<ip>:<port>] [namespace]` |
-| `set_fsm` | 打印当前状态，演示 Enable 与 Stop | `set_fsm [<ip>:<port>] [namespace]` |
-| `mit_control` | 每臂末端电机做 MIT 位置来回：当前位置 → `+0.3 rad` → 原位（各 1 秒，100 Hz） | `mit_control [<ip>:<port>] [namespace]` |
-| `pp_control` | 每臂末端电机做 PP（轮廓位置）来回：当前位置 → `+0.3 rad` → 原位（每程只发一帧终点位置，帧里带速度上限与加速度） | `pp_control [<ip>:<port>] [namespace]` |
-| `pushrod_control` | 使能模式下把顶杆送到目标位置（mm），随后打印 5 秒位置反馈 | `pushrod_control [target_mm] [<ip>:<port>] [namespace]` |
-| `chassis_control` | 轮组正转 2 秒 → 停 1.5 秒 → 反转 2 秒，结束后切回 ENABLED | `chassis_control [<ip>:<port>] [namespace]` |
+All three languages expose the same two layers:
 
-补充说明：
+1. **Simple object layer (`Robot`)** — recommended for application code.
+   Connect with a bare host (`Robot.connect("gateway.local")`), call subsystem
+   methods (`right_arm`, `left_arm`, `gripper`, `lift`, `chassis`) with zero
+   manual lease plumbing or raw JSON, and inspect typed `CommandResult` values
+   (`ok`, `code`, `message`, `action_id`, `data`). Python and C++ throw on
+   failure by default (`try`/`except`, `try`/`catch`) or return
+   `CommandResult(ok=False, ...)` when `raise_on_error=False` /
+   `throw_on_error=false`; Rust returns `Result<CommandResult, Error>`.
+   Managed leases never silently enable motors — call `enable()` explicitly.
+2. **Low-level layer (`RobotClient`)** — for advanced orchestration, custom
+   lease scopes, and bridges. Accepts a bare host string, provides complete
+   typed RPC wrappers (`enable_motion`, `switch_mode`, `disable_motion`,
+   `stop_group`, `clear_fault`, `clear_group_fault`, `set_joint_angles`,
+   `set_joint_target`, `set_cartesian_target`, `enter_teach`/`exit_teach`,
+   `enter_damping`/`exit_damping`, `activate_policy`/`deactivate_policy`,
+   `enter_cartesian_servo`/`exit_cartesian_servo`, `enter_maintenance`/
+   `exit_maintenance`, `get_action_status`, `cancel_action`,
+   `list_active_actions`), and preserves `publish_*` aliases
+   for compatibility. Use `robot.client` / `bot->client()` / `robot.client()`
+   as the escape hatch from the high-level handle.
 
-- `pushrod_control` 的 `[target_mm]` 缺省 0（即零点）；目标只下发一帧，机器人端按
-  20 mm/s、50 mm/s² 的轮廓执行。示例不对到位做判定。
-- `chassis_control` 在段内按固定周期持续下发轮速：机器人侧 500 ms 收不到新消息就把轮速归零，
-  发一帧就等不会产生运动。
-- 关节目标只在对应的模式态（MIT / CSP / PP）生效，目标不会切换模式；模式切换只能经
-  机器人端的 `run_command` 服务，且进入模式态只有 `SetMode(mode)` 一条路：它受理后由
-  控制线程下一拍就地执行，换律带一次写电机模式 → 重新使能，机械臂短暂失去力矩。
-  `Enable(mode)` 不是进模式态的捷径——落点恒为 ENABLED，词元选的是停在原地时跑的控制律
-  （mit 速度阻尼，csp / pp 锁存进入时的位姿）；先 `Enable(mode)` 再
-  `SetMode(mode)` 时切换只剩状态迁移，不再补使能。STOP 下 `set_mode` 回 `busy`，
-  所以从 STOP 或 ENABLED 进模式态是两步：先 `Enable()`（可带同一个词元），再
-  `SetMode(mode)`。臂反馈不新鲜（在册臂电机 500 ms 无帧或通信丢失）时 `Enable`
-  回 `busy` 并点名电机——这不是可重发的 `rejected_moving`，确认手臂供电与连线
-  后重试。能力按臂型裁剪：
-  灵足支持 mit / csp / pp，EYOU 支持 csp / pp，不支持的模式会被拒绝（`unsupported_mode`，
-  `SetMode` 与带同名词元的 `Enable` 都过这道门）。
-  `pp_control` 用的 PP 两族臂都支持（`mit_control` 只适用于灵足臂）。
-- `mit_control` / `pp_control` / `pushrod_control` / `chassis_control` 会下发模式切换与运动目标，
-  运行前请确保机器人周围安全。
+## Handshake and contract compatibility
 
-## 在你的工程中使用
+Every connection starts with a `hello` RPC carrying the SDK's
+`protocol_major` (currently `4`), `schema_hash` and `spec_semver` (from
+`shidou_spec`). The gateway replies with `hello_ack`; each SDK validates the
+acknowledged contract against the constants compiled or generated from
+`shidou_spec` and rejects a protocol major mismatch deterministically during
+the handshake, before any subscription or lease is created:
 
-```cmake
-add_subdirectory(shidou_sdk)
-target_link_libraries(your_app PRIVATE shidou::core)
+- C++: `HandshakeError` / `ProtocolMismatchError` (`code`, `name`,
+  `expected_protocol_major`, `expected_schema_hash`).
+- Python: `HandshakeError`, `ProtocolMismatchError` subclasses of `SdkError`
+  with the same attributes.
+- Rust: `Error` variants exposing `code()`, `name()`, `is_protocol_mismatch()`,
+  `expected_protocol_major()` and `expected_schema_hash()`.
+
+`ConnectOptions.protocol_major` and `ConnectOptions.schema_hash` exist only to
+exercise rejection paths in tests; production callers leave them unset.
+
+## TLS 1.3 trust model
+
+The gateway presents an ECDSA P-256 server certificate with `CN=<sn>` and fixed
+validity `2020-01-01` to `2050-01-01` over TLS 1.3. Clients never disable
+certificate verification and do not accept plaintext. Trust is resolved in this
+priority order; all three SDKs expose the same `ConnectOptions` fields and
+environment fallbacks:
+
+1. **Certificate pin** — `cert_path` (PEM/DER certificate file) or
+   `cert_fingerprint` (SHA-256 of the certificate DER, hex with optional
+   `sha256:` prefix and separators). `SHIDOU_GATEWAY_CERT_PATH` supplies
+   `cert_path` when no pin is configured. A pin mismatch raises a pin error
+   (`TlsPinError` in C++/Rust and Python).
+2. **Custom `Shidou Device CA` chain** — `device_ca` (alias `ca_cert`, env
+   `SHIDOU_DEVICE_CA`/`SHIDOU_CA_CERT`/`SHIDOU_DEVICE_CA_CERT`). The CA must be a
+   self-issued ECDSA certificate (P-256 or P-384) with `CN = Shidou Device CA`
+   and current validity. Clients validate the CA signature chain and require leaf
+   `CN == hello_ack.sn`, independent of the dynamic DHCP/link-local IP or SANs.
+   Explicit `device_ca` mode falls back to dev TOFU only when
+   `allow_dev_tofu=True` (or `SHIDOU_TLS_ALLOW_DEV_TOFU=1`).
+3. **Local TOFU pinning** — `tofu` / `trust_on_first_use` (env
+   `SHIDOU_TLS_TOFU=1`) accepts a structurally valid self-signed ECDSA leaf,
+   requires `CN == sn` and `profile == "dev"`, and stores/checks its SHA-256
+   fingerprint per serial in `tofu_store` (env `SHIDOU_TOFU_STORE` /
+   `SHIDOU_KNOWN_HOSTS`; default `<cache_dir>/tofu_pins.json`, with
+   `SHIDOU_CACHE_DIR` or the platform cache directory when `cache_dir` is
+   unset). An altered certificate for a pinned serial fails with a TOFU
+   fingerprint mismatch.
+4. **Built-in `Shidou Device CA` + dev TOFU fallback (default)** — when no
+   explicit pin, CA or TOFU option/env var is supplied, all three SDKs verify
+   against the embedded public `Shidou Device CA` root certificate (no private
+   key is shipped). Provisioned production robots connect and fetch `:8443`
+   model assets with zero configuration. Unprovisioned `dev` boards presenting a
+   self-signed leaf fall back automatically to dev-profile TOFU (`CN == sn`,
+   `profile == "dev"`), while unprovisioned `prod` self-signed leaves and leaves
+   signed by unknown CAs are strictly rejected with a pin error.
+
+HTTPS asset downloads (`:8443`) use the same trust mode and additionally verify
+the `X-Shidou-Sn` / `X-Shidou-Profile` response headers against the leaf
+certificate (`CN == sn`; self-signed only on `dev`).
+
+Host defaults to `127.0.0.1`; ports default to `7443` (gateway) and `8443`
+(HTTPS asset server).
+
+## Leases and RAII renewal
+
+Control frames are rejected by the gateway without a valid lease. Every
+`acquire_control*` call returns a lease guard with RAII lifetime:
+
+- The guard renews the lease in the background every `renew_interval_s`
+  (default `0.3` s, i.e. 300 ms) while alive and releases it on destruction or
+  when `release()` is called.
+- `refresh()` forces an immediate renew and returns the remaining TTL.
+- Leases can cover named groups or a bitmask (`kGroupWholeBody = 31`,
+  `kGroupGrippers = 4`, `kGroupLift = 8`, `kGroupChassis = 16`).
+- `stop_before_release = true` calls `shidou/rpc/control/stop` to soft-stop
+  each leased group into `HOLD` before releasing (it never commands zero).
+- Renewal counters (`renewals`, `renew_errors`, `reacquisitions`,
+  `last_remaining_ms`, `last_renew_error`) are exposed for diagnostics.
+
+## Streaming, telemetry and queries
+
+Topic-first APIs subscribe to gateway topics and fan frames out to bounded
+per-subscription queues:
+
+- Typed helpers: `on_global_state`, `on_motion_summary`, `on_motion_feedback`,
+  `on_nav_pose`, plus generic `on_topic(key_expr)`.
+- Every subscription reports `received`, `dropped`, `max_queue_depth`,
+  `queue_depth` and `callback_errors`; overflowing queues drop the oldest frame
+  instead of blocking the network thread.
+- Snapshot/query RPCs: `get_snapshot`, `get_global_state`, `get_fault_history`,
+  `get_diagnostics`, `list_sensors`, `list_controllers`, `get_identity`,
+  `get_ownership`, `get_gateway_status`, `get_forwarded_commands`, `estop`.
+- Motion/control helpers: `enable_motion`, `disable_motion`, `switch_mode`,
+  `get_capabilities`, `send_actuators` (orthogonal two-axis `MotionLimits` +
+  typed mode targets: `MIT`/`CSP`/`PP`/`VEL`/`TORQUE`/`DAMPING`/`ZERO_TORQUE`),
+  `clear_fault`, `clear_group_fault`, `set_joint_angles`, `set_joint_target`
+  (with optional progressive overrides `velocities`, `effort_ff`, `kp`, `kd`,
+  `max_torque`, `gravity_comp`), `set_cartesian_target`, `move_preset`,
+  `set_gripper`, `set_lift`, `set_chassis_velocity`, `cartesian_move_single`,
+  `cartesian_move_multi`, `enter_teach`, `exit_teach`, `enter_damping`,
+  `exit_damping`, `stop_group`, `enter_cartesian_servo`,
+  `exit_cartesian_servo`, `activate_policy`, `deactivate_policy`,
+  `enter_maintenance`, `exit_maintenance`, `get_action_status`, `cancel_action`,
+  `list_active_actions` (`publish_joint_target` and `publish_cartesian_target`
+  remain as compatibility aliases).
+
+Subscriptions support callback delivery or polling. A Python subscription
+invokes callbacks on its dispatcher thread and can instead be polled with
+`next_event()`, `next_message()` or `drain()` when no callback is set; a C++
+`Subscription<T>` accepts an optional callback and polls with
+`next_message()`; a Rust raw subscription (`subscribe(key_expr, None,
+queue_size)`) polls with `next_event()` / `drain()` while typed `on_*` helpers
+take a callback. Callback delivery and polling compete for the same bounded
+queue, so use separate subscriptions when mixing both modes.
+
+## Model asset cache
+
+`fetch_model_assets_cached()` synchronizes model assets (URDF, meshes, model
+manifest) through the HTTPS asset plane and caches them locally keyed by
+`assets_sha256`:
+
+1. The client asks the gateway for the current asset manifest and aggregate
+   `assets_sha256`.
+2. If `<cache_dir>/<assets_sha256>/` already holds a verified copy (every file
+   matches its SHA-256 and the aggregate digest matches the manifest), it is
+   reused immediately with zero network downloads (`cache_hit = true`).
+3. Otherwise files are downloaded into a staging directory, verified per file
+   and against the aggregate digest, and atomically promoted into the cache.
+4. Reconnecting with an unchanged `assets_sha256` therefore completes from the
+   local cache in well under 100 ms.
+
+`cache_dir` must be set on `ConnectOptions`: when it is unset or empty,
+`fetch_model_assets_cached()` fails with `AssetError` (C++/Python) or
+`Error::Asset` (Rust) instead of guessing a directory. Asset manifest parsing
+rejects unsafe relative paths, unknown schema versions, duplicate or missing
+files and digest mismatches.
+
+## SDK package layout
+
+```text
+sdk/
+├── VERSION              # SDK version (0.1.0)
+├── README.md            # this document (also copied to bundle root as README.md)
+├── CMakeLists.txt       # adds the C++20 SDK target
+├── cpp/                 # C++20 client library, examples and unit tests
+├── python/              # Python client, examples, optional nanobind bindings, native build script
+└── rust/                # Rust crate, examples and unit tests
 ```
 
-C++17、第三方依赖与 zenoh 链接项随 `shidou::core` 自动传播。
+## Limitations
 
-```cpp
-#include "shidou/robot/robot.h"
-
-// 地址与 namespace 是标识一台机器人的那一对；句柄自开会话，随作用域关闭。
-shidou::robot::Robot robot("<robot-ip>:7447", "robot168");
-// robot.Ready() / Enable() / Enable(mode) / SetMode() / SendJoint*Target() /
-// SendBodyTarget() / SendWheelTarget() / SendPushrodTarget() / GetRobotState()
-```
-
-## 注意事项
-
-- 关节目标结构体带 `sequence`（目标序号）：`Send*Target` 在调用方留 0 时自动逐帧编号，
-  机器人据此丢弃乱序迟到的旧帧；自行填非零值时原样发出——该值必须逐帧递增，且一个话题
-  只应有一个发布者。自己构造帧时必须包含这 4 字节（目标帧比 3.5.1 及更早的机器人多出
-  `sequence`，两端不能混用同一目标话题）
-- 身体目标 `BodyTarget` 自本载荷起去掉 `max_currents` 序列（ABI 11）：上一代载荷
-  （ABI 10，含已发布的 v2.5.0）与 3.5.8 及更新的机器人不能混用 `target_body`，
-  帧会整体错位；本载荷发给 3.5.7 及更早的机器人同样错位
-- 身体目标也可经拆分话题下发：`SendWheelTarget`（`target_wheels`，轮速）与
-  `SendPushrodTarget`（`target_pushrod`，顶杆位置），3.5.8 起的机器人订阅；复合的
-  `SendBodyTarget` 仍在。同一个身体域不要同时用两种形式驱动（机器人按域
-  last-write-wins，混发会静默打架）
-- 预编译库为 Release-only，由 GitHub Actions 流水线构建，Windows 两个基线与 Linux
-  分列：Windows x64 为 VS2022（v143 工具集）；Windows ARM64 为 VS2026（MSVC 14.51
-  工具集——该 arm64 镜像不提供 VS2022，无法与 x64 侧对齐）；Linux 两个架构
-  （x86_64 / aarch64）为 Ubuntu 22.04（GCC 11 / glibc 2.35）
-- 一架构一目录：Windows x64 用 `lib/win/` 与 `bin/win/`，Windows ARM64 用
-  `lib/win-arm64/` 与 `bin/win-arm64/`，Linux 两个架构用 `lib/linux/` 与
-  `lib/linux-arm64/`，跨架构混用会在链接期失败
-- 版本对应 tag；Release 页提供该版本树的 `shidou-sdk-cpp-<version>.tar.gz` 归档，
-  以及 `.sha256` / `.sha512` 校验和文件
-
-## 许可
-
-本仓库以 BSD-3-Clause 发布（见 LICENSE）。第三方依赖许可见
-[licenses/](licenses/)：zenoh-c / zenoh-cpp 为 Apache-2.0 或 EPL-2.0
-双许可，spdlog 为 MIT。
+- SDKs are host/off-board artifacts; the C++ CMake target intentionally skips
+  itself when `SHIDOU_TARGET_RK3576` is set, and no Python daemon runs on the
+  robot.
+- Plain LAN TLS 1.3 with pin, factory `Shidou Device CA` chain and dev-profile
+  TOFU trust; there is no client mTLS, administrator password or cloud relay
+  fallback.
+- The optional nanobind extension covers transport, leases, control helpers,
+  topic polling and asset cache; the full typed API (callbacks, mapping
+  helpers, typed subscriptions) lives in the pure-Python client, which is the
+  default implementation and the one exercised by the integration suite.
+- Asset download requires the gateway HTTPS asset plane to be enabled and
+  seeded with matching model assets; offline hosts can still verify and reuse
+  an existing cache directory.
+- Certificates, Device CA material, and keys are never shipped: integration
+  tests generate fresh gateway certificates, CA chains and fingerprints at
+  runtime in temporary directories.
+- The `spec/` contract package is not committed as generated source; each SDK
+  produces it at build time through its language generator (`spec/CMakeLists.txt`
+  for C++, `spec/rust/build.rs` for Rust, `sdk/python/shidou_sdk/_spec.py` for
+  Python) or consumes a pre-generated package.

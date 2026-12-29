@@ -1,0 +1,134 @@
+// proto/shidou/v1/common.proto
+syntax = "proto3";
+package shidou.v1;
+
+message Empty {}
+
+message AckResponse {
+  bool   ok     = 1;
+  string detail = 2;
+}
+
+message Vector3 {
+  double x = 1;
+  double y = 2;
+  double z = 3;
+}
+
+message Quaternion {
+  double x = 1;
+  double y = 2;
+  double z = 3;
+  double w = 4;
+}
+
+message Pose {
+  Vector3 position = 1;
+  Quaternion orientation = 2;
+}
+
+message Twist {
+  Vector3 linear = 1;
+  Vector3 angular = 2;
+}
+
+message Wrench {
+  Vector3 force = 1;
+  Vector3 torque = 2;
+}
+
+// 统一约束包络（轴 A）：全模式共享，与具体控制目标语义正交。
+message MotionLimits {
+  optional double max_vel    = 1;
+  optional double max_accel  = 2;
+  optional double max_decel  = 3;
+  optional double max_jerk   = 4;
+  optional double max_torque = 5;
+}
+
+// 执行器分组位掩码常量（与 LeaseToken.group_mask 及 SHM 对齐）
+enum ActuatorGroupBit {
+  ACTUATOR_GROUP_BIT_UNSPECIFIED = 0;
+  ACTUATOR_GROUP_BIT_LEFT_ARM    = 1;   // bit 0 (0x01)
+  ACTUATOR_GROUP_BIT_RIGHT_ARM   = 2;   // bit 1 (0x02)
+  ACTUATOR_GROUP_BIT_GRIPPERS    = 4;   // bit 2 (0x04)
+  ACTUATOR_GROUP_BIT_LIFT        = 8;   // bit 3 (0x08)
+  ACTUATOR_GROUP_BIT_CHASSIS     = 16;  // bit 4 (0x10)
+  ACTUATOR_GROUP_BIT_WHOLE_BODY  = 31;  // 0x1F
+}
+
+// 第一级运动状态机（整机 5 态）
+enum SystemMode {
+  SYSTEM_MODE_UNSPECIFIED = 0;
+  SYSTEM_MODE_INIT        = 1;
+  SYSTEM_MODE_OPERATIONAL = 2;
+  SYSTEM_MODE_MAINTENANCE = 3;
+  SYSTEM_MODE_FAULT       = 4;
+  SYSTEM_MODE_ESTOP       = 5;
+}
+
+enum MaintenanceSubmode {
+  MAINTENANCE_SUBMODE_UNSPECIFIED     = 0;
+  MAINTENANCE_SUBMODE_CALIBRATING     = 1;
+  MAINTENANCE_SUBMODE_FIRMWARE_UPDATE = 2;
+}
+
+// 第二级运动状态机（单组 6 态）
+enum GroupState {
+  GROUP_STATE_UNSPECIFIED = 0;
+  GROUP_STATE_DISABLED    = 1;
+  GROUP_STATE_ENABLING    = 2;
+  GROUP_STATE_HOLD        = 3;
+  GROUP_STATE_RUNNING     = 4;
+  GROUP_STATE_STOPPING    = 5;
+  GROUP_STATE_GROUP_FAULT = 6;
+}
+
+enum ControlMode {
+  CONTROL_MODE_UNSPECIFIED = 0;
+  CONTROL_MODE_MIT         = 1;
+  CONTROL_MODE_CSP         = 2;
+  CONTROL_MODE_PP          = 3;
+  CONTROL_MODE_VEL         = 4;
+  CONTROL_MODE_ZERO_TORQUE = 5;
+  CONTROL_MODE_DAMPING     = 6;
+}
+
+enum CalibrationState {
+  CALIBRATION_STATE_UNSPECIFIED  = 0;
+  CALIBRATION_STATE_DEFAULT_ZERO = 1; // 新机/未标定，零偏默认全 0.0
+  CALIBRATION_STATE_CALIBRATED   = 2; // 已签名标定且验签通过
+  CALIBRATION_STATE_INVALID      = 3; // 验签失败/换电机/丢圈
+}
+
+enum Freshness {
+  FRESHNESS_UNSPECIFIED = 0;
+  FRESHNESS_FRESH       = 1;
+  FRESHNESS_STALE       = 2; // > 3x 心跳周期未更新
+  FRESHNESS_OFFLINE     = 3; // > 10x 心跳周期或服务停止
+}
+
+enum SystemHealth {
+  SYSTEM_HEALTH_UNSPECIFIED = 0;
+  SYSTEM_HEALTH_ESTOP       = 1; // 优先级最高
+  SYSTEM_HEALTH_FAULT       = 2;
+  SYSTEM_HEALTH_SAFE_STOP   = 3;
+  SYSTEM_HEALTH_UPDATING    = 4;
+  SYSTEM_HEALTH_MAINTENANCE = 5;
+  SYSTEM_HEALTH_DEGRADED    = 6;
+  SYSTEM_HEALTH_ACTIVE      = 7;
+  SYSTEM_HEALTH_READY       = 8;
+  SYSTEM_HEALTH_BOOTING     = 9;
+}
+
+enum BuildProfile {
+  BUILD_PROFILE_UNSPECIFIED = 0;
+  BUILD_PROFILE_DEV         = 1;
+  BUILD_PROFILE_PROD        = 2;
+}
+
+enum BuildIntegrity {
+  BUILD_INTEGRITY_UNSPECIFIED       = 0;
+  BUILD_INTEGRITY_CLEAN             = 1;
+  BUILD_INTEGRITY_DIRTY_DEV_OVERLAY = 2;
+}

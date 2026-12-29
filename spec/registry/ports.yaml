@@ -1,0 +1,50 @@
+schema_version: 1
+network_ports:
+  - name: gateway_zenoh_tls
+    port: 7443
+    proto: tcp
+    bind: "0.0.0.0"
+    service: shidou_gateway
+    firewall: allow_lan
+    tls: "1.3"
+    description: "板外统一 Zenoh over TLS 1.3 控制、RPC 与遥测主入口"
+  - name: gateway_https_aux
+    port: 8443
+    proto: tcp
+    bind: "0.0.0.0"
+    service: shidou_gateway
+    firewall: allow_lan
+    tls: "1.3"
+    description: "瘦 HTTPS 辅助面：静态 Web UI、4MB 分片上传、WebRTC 信令"
+  - name: gateway_webrtc_media
+    port: 8444
+    proto: udp_tcp
+    bind: "0.0.0.0"
+    service: shidou_gateway
+    firewall: allow_lan
+    tls: "dtls-srtp"
+    description: "RK3576 MPP 硬件编码低延迟 WebRTC 视频流"
+  - name: mdns_discovery
+    port: 5353
+    proto: udp
+    bind: "0.0.0.0"
+    service: avahi_or_mdns
+    firewall: allow_lan
+    description: "只读 mDNS 发现 (_shidou._tcp)"
+host_local_ports:
+  - name: host_tauri_ipc
+    port: 9100
+    proto: tcp
+    bind: "127.0.0.1"
+    service: shidou_host
+    description: "桌面端本地 UI <-> Rust 后端环回"
+unix_sockets:
+  - path: "/run/shidou/sock/sys.sock"
+    mode: "0660"
+    service: shidou_sys
+    description: "本地 shidouctl 管理同构 RPC 入口"
+  - path: "/run/shidou/sock/gateway_app_acl.sock"
+    mode: "0666"
+    service: shidou_gateway
+    description: "L4 .spkg 沙箱本地 ACL UDS（内核 SO_PEERCRED + cgroup v2 直认 app_id）"
+forbidden_board_ports: [22, 80, 8012, 8080, 8081, 7446, 7447, 8765, 8766, 9200]

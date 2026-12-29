@@ -1,0 +1,140 @@
+// proto/shidou/v1/control.proto
+syntax = "proto3";
+package shidou.v1;
+
+import "shidou/v1/common.proto";
+
+// 3A: 关节角度流式直发（50-200 Hz Topic & RPC 共用）
+message JointAngleTarget {
+  uint64 sequence             = 1;
+  uint64 sender_mono_ns       = 2;
+  string planning_group       = 3; // "left_arm" | "right_arm" | "dual_arm" | "whole_body"
+  repeated string joint_names = 4; // 空则按 planning_group 规范序一一对应
+  repeated double positions   = 5; // 目标关节角 (rad)
+  repeated double max_vel     = 6; // 可选逐关节速度限幅 (rad/s)
+  repeated double max_accel   = 7; // 可选逐关节加速度限幅 (rad/s^2)
+  double duration_sec         = 8; // >0 为平滑到位时长，0 为流式在线限幅跟踪
+  repeated double velocities   = 9;  // 可选逐关节期望/前馈速度 (rad/s)
+  repeated double effort_ff    = 10; // 可选逐关节前馈力矩 (Nm)
+  repeated double kp           = 11; // 可选逐关节 MIT 刚度覆盖
+  repeated double kd           = 12; // 可选逐关节 MIT/DAMPING 阻尼覆盖
+  repeated double max_torque   = 13; // 可选逐关节力矩上限 (Nm)
+  optional bool   gravity_comp = 14; // 可选是否叠加重力补偿前馈
+}
+
+message MovePresetRequest {
+  string planning_group = 1;
+  string preset_name    = 2; // "home" | "dock" | "ready" | "park"
+  double velocity_scale = 3; // (0.0, 1.0]，默认 0.5
+}
+
+message SetGripperRequest {
+  string side        = 1; // "left" | "right" | "both"
+  double position    = 2; // [0.0=闭合, 1.0=全开]
+  double max_effort  = 3; // N 或 Nm 夹持力限幅
+  double max_vel     = 4;
+}
+
+message SetLiftRequest {
+  double height_m    = 1; // 平台相对最低收回位抬升高度 [0.0=最低收回, 0.630=最高顶出] m（与 pushrod_joint 轴向收回行程 q_retract = 0.630 - height_m 映射）
+  double max_vel_mps = 2;
+}
+
+message SetChassisVelRequest {
+  double linear_x_mps  = 1;
+  double angular_z_rps = 2;
+  uint32 hold_ms       = 3; // 死人保活窗（默认 250 ms）
+}
+
+// 20-50 Hz 流式底盘速度话题消息 (shidou/control/chassis/vel，供 shidou.cap.nav / 遥操作 / SDK 使用)
+message ChassisVelTarget {
+  uint64 sequence       = 1;
+  uint64 sender_mono_ns = 2;
+  double linear_x_mps   = 3;
+  double angular_z_rps  = 4;
+  uint32 hold_ms        = 5; // 死人保活窗（默认 250 ms）
+}
+
+message TeachModeRequest {
+  string planning_group = 1; // "left_arm" | "right_arm" | "dual_arm"
+  bool enable           = 2;
+  double damping_scale  = 3; // [0.5, 3.0]，默认 1.0
+}
+
+message DampingModeRequest {
+  string planning_group = 1; // "left_arm" | "right_arm" | "dual_arm"
+  bool enable           = 2;
+  double kd             = 3; // (0.0, 5.0]，默认 2.5
+}
+
+message StopGroupRequest {
+  string planning_group = 1; // 空则软停全部受支持执行器组，保持上电 HOLD
+}
+
+// 3B: 笛卡尔单点 / 多点轨迹与实时伺服
+message CartesianTarget {
+  uint64 sequence       = 1;
+  uint64 sender_mono_ns = 2;
+  string planning_group = 3;
+  string base_frame     = 4; // 默认 "base_link"
+  string ee_frame       = 5; // 如 "left_flange_7"
+  Pose target_pose      = 6;
+  Twist feedforward_vel = 7; // 可选速度前馈（XR 遥操作/视觉伺服）
+  double velocity_scale = 8; // (0.0, 1.0]
+}
+
+message CartesianMoveSingleRequest {
+  string planning_group = 1;
+  string base_frame     = 2;
+  string ee_frame       = 3;
+  Pose target_pose      = 4;
+  string motion_type    = 5; // "move_l" (直线) | "move_p" (关节/位姿最优避障)
+  double velocity_scale = 6;
+  double accel_scale    = 7;
+  bool check_env_collision = 8;
+}
+
+message CartesianWaypoint {
+  Pose pose             = 1;
+  double blend_radius_m = 2; // 圆角过渡半径（末点强制 0）
+  double velocity_scale = 3;
+}
+
+message CartesianMoveMultiRequest {
+  string planning_group               = 1;
+  string base_frame                   = 2;
+  string ee_frame                     = 3;
+  repeated CartesianWaypoint waypoints = 4;
+  double accel_scale                  = 5;
+  double jerk_scale                   = 6;
+  bool check_env_collision            = 7;
+}
+
+message CartesianServoRequest {
+  string planning_group = 1;
+  string ee_frame       = 2;
+  bool enable           = 3;
+  double max_linear_vel = 4;
+  double max_angular_vel = 5;
+}
+
+message PolicyActivateRequest {
+  string planning_group = 1;
+  string app_id         = 2; // 如 "shidou.ctrl.pick_policy"
+  bool enable           = 3;
+}
+
+message GroupControllerStatus {
+  string group_name        = 1;
+  string active_controller = 2; // "none" | "JointMotion" | "Cartesian" | "Policy"
+  string submode           = 3; // "streaming" | "preset" | "teach" | "move_l" | "multi" | "servo" | "policy"
+  string active_action_id  = 4;
+  float min_self_coll_dist_m = 5;
+  uint32 cycle_time_us     = 6;
+}
+
+message ControlStatus {
+  uint64 mono_time_ns                   = 1;
+  repeated GroupControllerStatus groups = 2;
+  bool npu_core0_reserved               = 3;
+}

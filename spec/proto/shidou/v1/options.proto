@@ -1,0 +1,10 @@
+// proto/shidou/v1/options.proto
+syntax = "proto3";
+package shidou.v1;
+
+import "google/protobuf/descriptor.proto";
+
+extend google.protobuf.FieldOptions {
+  // 标注为 true 的字段由 shidou_rpc 中间件在审计日志与只读回显中自动掩码为 "***REDACTED***"
+  bool sensitive = 50001;
+}

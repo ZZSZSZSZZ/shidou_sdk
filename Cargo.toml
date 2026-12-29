@@ -1,0 +1,12 @@
+[workspace]
+resolver = "2"
+members = [
+    "spec/rust",
+    "sdk/rust",
+]
+
+[workspace.package]
+version = "4.0.0-rc.3"
+edition = "2021"
+rust-version = "1.80"
+publish = false

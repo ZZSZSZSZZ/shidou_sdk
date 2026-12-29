@@ -1,0 +1,421 @@
+schema_version: 1
+topics:
+  - id: motion_feedback
+    key_expr: "shidou/motion/feedback"
+    msg: "shidou.v1.ActuatorFeedback"
+    plane: "core_shm"
+    max_hz: 500
+    reliability: best_effort
+    congestion: drop
+    priority: real_time
+    publishers: ["shidou_motion"]
+    offboard_exposed: false
+
+  - id: motion_command
+    key_expr: "shidou/motion/command/{group}"
+    msg: "shidou.v1.ActuatorCommand"
+    plane: "core_shm"
+    max_hz: 500
+    reliability: best_effort
+    congestion: drop
+    priority: real_time
+    publishers: ["shidou_control", "shidou_gateway"]
+    offboard_exposed: true # 仅经网关鉴权 + Lease + Protobuf->POD 转换
+
+  - id: safety_estop
+    key_expr: "shidou/safety/estop"
+    msg: "shidou.v1.FaultEvent"
+    plane: "telemetry"
+    max_hz: 50
+    reliability: reliable
+    congestion: drop
+    priority: real_time
+    publishers: ["shidou_safety"]
+    offboard_exposed: true
+
+  - id: sensor_imu
+    key_expr: "shidou/sensor/imu"
+    msg: "shidou.v1.ImuSample"
+    plane: "sensor_shm"
+    max_hz: 1000
+    reliability: best_effort
+    congestion: drop
+    priority: real_time
+    publishers: ["shidou_sensor"]
+    offboard_exposed: false
+
+  - id: sensor_lidar_points
+    key_expr: "shidou/sensor/lidar/points"
+    msg: "shidou.v1.PointCloud2"
+    plane: "sensor_shm"
+    max_hz: 20
+    reliability: best_effort
+    congestion: drop
+    priority: data_high
+    publishers: ["shidou_sensor"]
+    offboard_exposed: true # 网关强制体素降采样限流 <= 5 Hz
+
+  - id: sensor_ft_wrench
+    key_expr: "shidou/sensor/ft/wrench"
+    msg: "shidou.v1.WrenchStamped"
+    plane: "sensor_shm"
+    max_hz: 500
+    reliability: best_effort
+    congestion: drop
+    priority: real_time
+    publishers: ["shidou_sensor"]
+    offboard_exposed: false
+
+  - id: sensor_camera
+    key_expr: "shidou/sensor/camera/{name}/{stream}"
+    msg: "shidou.v1.ImageFrame"
+    plane: "sensor_shm"
+    max_hz: 60
+    reliability: best_effort
+    congestion: drop
+    priority: data
+    publishers: ["shidou_sensor"]
+    offboard_exposed: false # 板外视频统一走 :8444 MPP WebRTC
+
+  - id: control_joint_target
+    key_expr: "shidou/control/joint/target/{group}"
+    msg: "shidou.v1.JointAngleTarget"
+    plane: "app_acl"
+    max_hz: 200
+    reliability: best_effort
+    congestion: drop
+    priority: real_time
+    publishers: ["shidou_gateway", "l4_app"]
+    offboard_exposed: true
+
+  - id: control_cartesian_target
+    key_expr: "shidou/control/cartesian/target/{group}"
+    msg: "shidou.v1.CartesianTarget"
+    plane: "app_acl"
+    max_hz: 200
+    reliability: best_effort
+    congestion: drop
+    priority: real_time
+    publishers: ["shidou_gateway", "l4_app"]
+    offboard_exposed: true
+
+  - id: control_chassis_vel
+    key_expr: "shidou/control/chassis/vel"
+    msg: "shidou.v1.ChassisVelTarget"
+    plane: "app_acl"
+    max_hz: 50
+    reliability: best_effort
+    congestion: drop
+    priority: real_time
+    publishers: ["shidou_gateway", "shidou.cap.nav"]
+    offboard_exposed: true
+
+  - id: perception_detections
+    key_expr: "shidou/perception/detections"
+    msg: "shidou.v1.DetectionList"
+    plane: "telemetry"
+    max_hz: 30
+    reliability: best_effort
+    congestion: drop
+    priority: data_high
+    publishers: ["shidou.cap.perception"]
+    offboard_exposed: true
+
+  - id: telemetry_motion
+    key_expr: "shidou/telemetry/motion"
+    msg: "shidou.v1.MotionSummary"
+    plane: "telemetry"
+    max_hz: 50
+    reliability: best_effort
+    congestion: drop
+    priority: data
+    publishers: ["shidou_motion"]
+    offboard_exposed: true
+
+  - id: telemetry_sensors
+    key_expr: "shidou/telemetry/sensors"
+    msg: "shidou.v1.SensorHealth"
+    plane: "telemetry"
+    max_hz: 2
+    reliability: reliable
+    congestion: drop
+    priority: data_low
+    publishers: ["shidou_sensor"]
+    offboard_exposed: true
+
+  - id: telemetry_power
+    key_expr: "shidou/telemetry/power"
+    msg: "shidou.v1.PowerStatus"
+    plane: "telemetry"
+    max_hz: 2
+    reliability: reliable
+    congestion: drop
+    priority: data_low
+    publishers: ["shidou_safety"]
+    offboard_exposed: true
+
+  - id: telemetry_thermal
+    key_expr: "shidou/telemetry/thermal"
+    msg: "shidou.v1.ThermalStatus"
+    plane: "telemetry"
+    max_hz: 2
+    reliability: reliable
+    congestion: drop
+    priority: data_low
+    publishers: ["shidou_motion"]
+    offboard_exposed: true
+
+  - id: telemetry_control
+    key_expr: "shidou/telemetry/control"
+    msg: "shidou.v1.ControlStatus"
+    plane: "telemetry"
+    max_hz: 20
+    reliability: best_effort
+    congestion: drop
+    priority: data
+    publishers: ["shidou_control"]
+    offboard_exposed: true
+
+  - id: telemetry_snapshot
+    key_expr: "shidou/telemetry/snapshot"
+    msg: "shidou.v1.RobotGlobalState"
+    plane: "telemetry"
+    max_hz: 15
+    reliability: reliable
+    congestion: drop
+    priority: data_high
+    publishers: ["shidou_telemetry"]
+    offboard_exposed: true
+
+  - id: telemetry_faults
+    key_expr: "shidou/telemetry/faults"
+    msg: "shidou.v1.FaultEvent"
+    plane: "telemetry"
+    max_hz: 50
+    reliability: reliable
+    congestion: block
+    priority: interactive_high
+    publishers: ["shidou_telemetry"]
+    offboard_exposed: true
+
+  - id: telemetry_logs
+    key_expr: "shidou/telemetry/logs"
+    msg: "shidou.v1.LogBatch"
+    plane: "telemetry"
+    max_hz: 20
+    reliability: best_effort
+    congestion: drop
+    priority: background
+    publishers: ["*"]
+    offboard_exposed: false
+
+  - id: telemetry_action_progress
+    key_expr: "shidou/telemetry/action/{action_id}"
+    msg: "shidou.v1.ActionHandle"
+    plane: "telemetry"
+    max_hz: 10
+    reliability: reliable
+    congestion: drop
+    priority: data
+    publishers: ["shidou_control", "shidou_sys", "shidou_telemetry", "shidou_motion"]
+    offboard_exposed: true
+
+  - id: nav_pose
+    key_expr: "shidou/nav/pose"
+    msg: "shidou.v1.NavPoseState"
+    plane: "telemetry"
+    max_hz: 50
+    reliability: best_effort
+    congestion: drop
+    priority: data_high
+    publishers: ["shidou.cap.slam", "shidou.cap.nav"]
+    offboard_exposed: true
+
+  - id: nav_status
+    key_expr: "shidou/nav/status"
+    msg: "shidou.v1.NavStatus"
+    plane: "telemetry"
+    max_hz: 10
+    reliability: reliable
+    congestion: drop
+    priority: data
+    publishers: ["shidou.cap.nav"]
+    offboard_exposed: true
+
+  - id: sys_handshake
+    key_expr: "shidou/sys/handshake"
+    msg: "shidou.v1.HandshakeInfo"
+    plane: "sys"
+    max_hz: 1
+    retained: true
+    reliability: reliable
+    congestion: block
+    priority: interactive_high
+    publishers: ["shidou_gateway", "shidou_telemetry"]
+    offboard_exposed: true
+
+  - id: sys_model_manifest
+    key_expr: "shidou/sys/model/manifest"
+    msg: "shidou.v1.ModelManifest"
+    plane: "sys"
+    max_hz: 1
+    retained: true
+    reliability: reliable
+    congestion: block
+    priority: data
+    publishers: ["shidou_sys"]
+    offboard_exposed: true
+
+  - id: sys_services_state
+    key_expr: "shidou/sys/services/state"
+    msg: "shidou.v1.ServiceFleetState"
+    plane: "sys"
+    max_hz: 5
+    reliability: reliable
+    congestion: drop
+    priority: data
+    publishers: ["shidou_sys"]
+    offboard_exposed: true
+
+  - id: sys_apps_state
+    key_expr: "shidou/sys/apps/state"
+    msg: "shidou.v1.AppFleetState"
+    plane: "sys"
+    max_hz: 10
+    reliability: reliable
+    congestion: drop
+    priority: data
+    publishers: ["shidou_sys"]
+    offboard_exposed: true
+
+# 权威 RPC Queryable 端点注册表（与 01 §3.5 1:1 严格对齐；shidou_rpc 中间件按此表执行声明式互锁）
+queryables:
+  # --- Lease (shidou_motion) ---
+  - { key_expr: "shidou/rpc/lease/acquire_lease", service: "shidou_motion", req: "shidou.v1.LeaseAcquireRequest", resp: "shidou.v1.LeaseAcquireResponse", lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/lease/renew_lease",   service: "shidou_motion", req: "shidou.v1.LeaseRenewRequest",   resp: "shidou.v1.LeaseRenewResponse",   lane: "fast",   min_role: "admin" }
+  - { key_expr: "shidou/rpc/lease/release_lease", service: "shidou_motion", req: "shidou.v1.LeaseReleaseRequest", resp: "shidou.v1.LeaseReleaseResponse", lane: "fast",   min_role: "admin" }
+  - { key_expr: "shidou/rpc/lease/force_preempt", service: "shidou_motion", req: "shidou.v1.ForcePreemptRequest", resp: "shidou.v1.ForcePreemptResponse", lane: "fast",   min_role: "admin" }
+  - { key_expr: "shidou/rpc/lease/get_ownership", service: "shidou_motion", req: "shidou.v1.Empty",               resp: "shidou.v1.OwnershipSnapshot",    lane: "fast",   min_role: "viewer" }
+  # --- Motion (shidou_motion) ---
+  - { key_expr: "shidou/rpc/motion/enable",                  service: "shidou_motion", req: "shidou.v1.EnableRequest",               resp: "shidou.v1.AckResponse",           lane: "normal", min_role: "admin", requires_lease: true }
+  - { key_expr: "shidou/rpc/motion/switch_mode",             service: "shidou_motion", req: "shidou.v1.SwitchModeRequest",           resp: "shidou.v1.AckResponse",           lane: "fast",   min_role: "admin", requires_lease: true }
+  - { key_expr: "shidou/rpc/motion/capabilities",            service: "shidou_motion", req: "shidou.v1.Empty",                       resp: "shidou.v1.CapabilitiesResponse",  lane: "normal", min_role: "viewer" }
+  - { key_expr: "shidou/rpc/motion/disable",                 service: "shidou_motion", req: "shidou.v1.DisableRequest",              resp: "shidou.v1.AckResponse",           lane: "fast",   min_role: "admin" }
+  - { key_expr: "shidou/rpc/motion/estop",                   service: "shidou_motion", req: "shidou.v1.EstopRequest",                resp: "shidou.v1.AckResponse",           lane: "fast",   min_role: "admin" }
+  - { key_expr: "shidou/rpc/motion/clear_fault",             service: "shidou_motion", req: "shidou.v1.ClearFaultRequest",           resp: "shidou.v1.AckResponse",           lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/motion/clear_group_fault",       service: "shidou_motion", req: "shidou.v1.ClearGroupFaultRequest",      resp: "shidou.v1.AckResponse",           lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/motion/enter_maintenance",       service: "shidou_motion", req: "shidou.v1.MaintenanceRequest",          resp: "shidou.v1.AckResponse",           lane: "normal", min_role: "admin", requires_all_disabled: true }
+  - { key_expr: "shidou/rpc/motion/exit_maintenance",        service: "shidou_motion", req: "shidou.v1.Empty",                       resp: "shidou.v1.AckResponse",           lane: "normal", min_role: "admin", requires_all_disabled: true }
+  - { key_expr: "shidou/rpc/motion/set_soft_limit",          service: "shidou_motion", req: "shidou.v1.SetSoftLimitRequest",         resp: "shidou.v1.AckResponse",           lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/motion/set_torque_limit",        service: "shidou_motion", req: "shidou.v1.SetTorqueLimitRequest",       resp: "shidou.v1.AckResponse",           lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/motion/set_park_before_disable", service: "shidou_motion", req: "shidou.v1.SetParkBeforeDisableRequest", resp: "shidou.v1.AckResponse",           lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/motion/calibrate_start",         service: "shidou_motion", req: "shidou.v1.CalibrateStartRequest",       resp: "shidou.v1.AckResponse",           lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/motion/calibrate_step",          service: "shidou_motion", req: "shidou.v1.CalibrateStepRequest",        resp: "shidou.v1.CalibrateStepResponse", lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/motion/calibrate_commit",        service: "shidou_motion", req: "shidou.v1.CalibrateCommitRequest",      resp: "shidou.v1.AckResponse",           lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/motion/calibrate_rollback",      service: "shidou_motion", req: "shidou.v1.CalibrateRollbackRequest",    resp: "shidou.v1.AckResponse",           lane: "normal", min_role: "admin" }
+  # --- Sensor (shidou_sensor) ---
+  - { key_expr: "shidou/rpc/sensor/list_sensors",              service: "shidou_sensor", req: "shidou.v1.Empty",                resp: "shidou.v1.SensorListResponse",        lane: "normal", min_role: "viewer" }
+  - { key_expr: "shidou/rpc/sensor/get_intrinsics_extrinsics", service: "shidou_sensor", req: "shidou.v1.Empty",                resp: "shidou.v1.SensorCalibrationResponse", lane: "normal", min_role: "viewer" }
+  - { key_expr: "shidou/rpc/sensor/trigger_sync",              service: "shidou_sensor", req: "shidou.v1.TriggerSyncRequest",   resp: "shidou.v1.AckResponse",               lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/sensor/set_profile",               service: "shidou_sensor", req: "shidou.v1.SensorProfileRequest", resp: "shidou.v1.AckResponse",               lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/sensor/restart_driver",            service: "shidou_sensor", req: "shidou.v1.SensorRestartRequest", resp: "shidou.v1.AckResponse",               lane: "normal", min_role: "admin" }
+  # --- Control (shidou_control) ---
+  - { key_expr: "shidou/rpc/control/set_joint_angles",      service: "shidou_control", req: "shidou.v1.JointAngleTarget",            resp: "shidou.v1.ActionHandle",  lane: "normal", min_role: "admin", requires_lease: true }
+  - { key_expr: "shidou/rpc/control/move_preset",           service: "shidou_control", req: "shidou.v1.MovePresetRequest",           resp: "shidou.v1.ActionHandle",  lane: "normal", min_role: "admin", requires_lease: true }
+  - { key_expr: "shidou/rpc/control/set_gripper",           service: "shidou_control", req: "shidou.v1.SetGripperRequest",           resp: "shidou.v1.AckResponse",   lane: "normal", min_role: "admin", requires_lease: true }
+  - { key_expr: "shidou/rpc/control/set_lift",              service: "shidou_control", req: "shidou.v1.SetLiftRequest",              resp: "shidou.v1.ActionHandle",  lane: "normal", min_role: "admin", requires_lease: true }
+  - { key_expr: "shidou/rpc/control/set_chassis_vel",       service: "shidou_control", req: "shidou.v1.SetChassisVelRequest",        resp: "shidou.v1.AckResponse",   lane: "fast",   min_role: "admin", requires_lease: true }
+  - { key_expr: "shidou/rpc/control/teach_enter",           service: "shidou_control", req: "shidou.v1.TeachModeRequest",            resp: "shidou.v1.AckResponse",   lane: "normal", min_role: "admin", requires_lease: true }
+  - { key_expr: "shidou/rpc/control/teach_exit",            service: "shidou_control", req: "shidou.v1.TeachModeRequest",            resp: "shidou.v1.AckResponse",   lane: "fast",   min_role: "admin", requires_lease: true }
+  - { key_expr: "shidou/rpc/control/damping_enter",         service: "shidou_control", req: "shidou.v1.DampingModeRequest",          resp: "shidou.v1.AckResponse",   lane: "normal", min_role: "admin", requires_lease: true }
+  - { key_expr: "shidou/rpc/control/damping_exit",          service: "shidou_control", req: "shidou.v1.DampingModeRequest",          resp: "shidou.v1.AckResponse",   lane: "fast",   min_role: "admin", requires_lease: true }
+  - { key_expr: "shidou/rpc/control/stop",                  service: "shidou_control", req: "shidou.v1.StopGroupRequest",            resp: "shidou.v1.AckResponse",   lane: "fast",   min_role: "admin", requires_lease: true }
+  - { key_expr: "shidou/rpc/control/list_controllers",      service: "shidou_control", req: "shidou.v1.Empty",                       resp: "shidou.v1.ControlStatus", lane: "normal", min_role: "viewer" }
+  - { key_expr: "shidou/rpc/control/cartesian_move_single", service: "shidou_control", req: "shidou.v1.CartesianMoveSingleRequest",  resp: "shidou.v1.ActionHandle",  lane: "normal", min_role: "admin", requires_lease: true }
+  - { key_expr: "shidou/rpc/control/cartesian_move_multi",  service: "shidou_control", req: "shidou.v1.CartesianMoveMultiRequest",   resp: "shidou.v1.ActionHandle",  lane: "normal", min_role: "admin", requires_lease: true }
+  - { key_expr: "shidou/rpc/control/cartesian_servo_enter", service: "shidou_control", req: "shidou.v1.CartesianServoRequest",       resp: "shidou.v1.AckResponse",   lane: "normal", min_role: "admin", requires_lease: true }
+  - { key_expr: "shidou/rpc/control/cartesian_servo_exit",  service: "shidou_control", req: "shidou.v1.CartesianServoRequest",       resp: "shidou.v1.AckResponse",   lane: "fast",   min_role: "admin", requires_lease: true }
+  - { key_expr: "shidou/rpc/control/policy_activate",       service: "shidou_control", req: "shidou.v1.PolicyActivateRequest",       resp: "shidou.v1.AckResponse",   lane: "normal", min_role: "admin", requires_lease: true }
+  # --- Action (shared across services) ---
+  - { key_expr: "shidou/rpc/action/status",      service: "*", req: "shidou.v1.ActionStatusRequest", resp: "shidou.v1.ActionHandle",       lane: "fast", min_role: "viewer" }
+  - { key_expr: "shidou/rpc/action/cancel",      service: "*", req: "shidou.v1.ActionCancelRequest", resp: "shidou.v1.AckResponse",        lane: "fast", min_role: "admin" }
+  - { key_expr: "shidou/rpc/action/list_active", service: "*", req: "shidou.v1.ActionListRequest",   resp: "shidou.v1.ActionListResponse", lane: "fast", min_role: "viewer" }
+  # --- Sys / Service / Net / Identity / Power / Maint / Model / Dev (shidou_sys) ---
+  - { key_expr: "shidou/rpc/sys/list_capabilities",     service: "shidou_sys", req: "shidou.v1.Empty",                     resp: "shidou.v1.CapabilityListResponse",    lane: "normal", min_role: "viewer" }
+  - { key_expr: "shidou/rpc/sys/doctor",                service: "shidou_sys", req: "shidou.v1.DoctorRequest",             resp: "shidou.v1.DoctorReport",              lane: "normal", min_role: "viewer" }
+  - { key_expr: "shidou/rpc/service/list",              service: "shidou_sys", req: "shidou.v1.Empty",                     resp: "shidou.v1.ServiceFleetState",         lane: "normal", min_role: "viewer" }
+  - { key_expr: "shidou/rpc/service/control",           service: "shidou_sys", req: "shidou.v1.ServiceControlRequest",     resp: "shidou.v1.AckResponse",               lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/net/status",                service: "shidou_sys", req: "shidou.v1.Empty",                     resp: "shidou.v1.NetStatusResponse",         lane: "normal", min_role: "viewer" }
+  - { key_expr: "shidou/rpc/net/wifi_scan",             service: "shidou_sys", req: "shidou.v1.Empty",                     resp: "shidou.v1.WifiScanResponse",          lane: "normal", min_role: "viewer" }
+  - { key_expr: "shidou/rpc/net/wifi_set",              service: "shidou_sys", req: "shidou.v1.WifiSetRequest",            resp: "shidou.v1.NetMutationResponse",       lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/net/ap_set",                service: "shidou_sys", req: "shidou.v1.ApSetRequest",              resp: "shidou.v1.NetMutationResponse",       lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/net/ip_set",                service: "shidou_sys", req: "shidou.v1.IpSetRequest",              resp: "shidou.v1.NetMutationResponse",       lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/net/confirm",               service: "shidou_sys", req: "shidou.v1.NetConfirmRequest",         resp: "shidou.v1.AckResponse",               lane: "fast",   min_role: "admin" }
+  - { key_expr: "shidou/rpc/net/ntp_set",               service: "shidou_sys", req: "shidou.v1.NtpSetRequest",             resp: "shidou.v1.AckResponse",               lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/identity/get",              service: "shidou_sys", req: "shidou.v1.Empty",                     resp: "shidou.v1.DeviceIdentity",            lane: "normal", min_role: "viewer" }
+  - { key_expr: "shidou/rpc/identity/set_alias",        service: "shidou_sys", req: "shidou.v1.SetAliasRequest",           resp: "shidou.v1.AckResponse",               lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/identity/init_dev",         service: "shidou_sys", req: "shidou.v1.InitDevIdentityRequest",    resp: "shidou.v1.DeviceIdentity",            lane: "normal", min_role: "admin", requires_dev_profile: true }
+  - { key_expr: "shidou/rpc/power/status",              service: "shidou_sys", req: "shidou.v1.Empty",                     resp: "shidou.v1.PowerStatus",               lane: "fast",   min_role: "viewer" }
+  - { key_expr: "shidou/rpc/power/command",             service: "shidou_sys", req: "shidou.v1.PowerCommandRequest",       resp: "shidou.v1.AckResponse",               lane: "fast",   min_role: "admin" }
+  - { key_expr: "shidou/rpc/maint/list_scripts",        service: "shidou_sys", req: "shidou.v1.Empty",                     resp: "shidou.v1.MaintScriptListResponse",   lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/maint/exec",                service: "shidou_sys", req: "shidou.v1.MaintExecRequest",          resp: "shidou.v1.ActionHandle",              lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/maint/activate_factory_diag", service: "shidou_sys", req: "shidou.v1.FactoryDiagActivateRequest", resp: "shidou.v1.FactoryDiagStatusResponse", lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/maint/revoke_factory_diag", service: "shidou_sys", req: "shidou.v1.Empty",                     resp: "shidou.v1.AckResponse",               lane: "fast",   min_role: "admin" }
+  - { key_expr: "shidou/rpc/model/get_urdf",            service: "shidou_sys", req: "shidou.v1.Empty",                     resp: "shidou.v1.ModelGetUrdfResponse",      lane: "normal", min_role: "viewer" }
+  - { key_expr: "shidou/rpc/model/get_asset",           service: "shidou_sys", req: "shidou.v1.ModelGetAssetRequest",      resp: "shidou.v1.ModelAssetChunk",           lane: "normal", min_role: "viewer" }
+  - { key_expr: "shidou/rpc/model/get_kinematics_meta", service: "shidou_sys", req: "shidou.v1.Empty",                     resp: "shidou.v1.ModelKinematicsMetaResponse", lane: "normal", min_role: "viewer" }
+  - { key_expr: "shidou/rpc/model/select_variant",      service: "shidou_sys", req: "shidou.v1.ModelSelectVariantRequest", resp: "shidou.v1.ModelSelectVariantResponse", lane: "normal", min_role: "admin", requires_all_disabled: true }
+  - { key_expr: "shidou/rpc/model/set_wiring",          service: "shidou_sys", req: "shidou.v1.ModelSetWiringRequest",     resp: "shidou.v1.AckResponse",               lane: "normal", min_role: "admin", requires_all_disabled: true }
+  - { key_expr: "shidou/rpc/model/compile_dev",         service: "shidou_sys", req: "shidou.v1.Empty",                     resp: "shidou.v1.ModelManifest",             lane: "normal", min_role: "admin", requires_dev_profile: true, requires_all_disabled: true }
+  - { key_expr: "shidou/rpc/model/export_diff",         service: "shidou_sys", req: "shidou.v1.Empty",                     resp: "shidou.v1.ModelExportDiffResponse",   lane: "normal", min_role: "admin", requires_dev_profile: true }
+  - { key_expr: "shidou/rpc/model/reset",               service: "shidou_sys", req: "shidou.v1.Empty",                     resp: "shidou.v1.AckResponse",               lane: "normal", min_role: "admin", requires_dev_profile: true, requires_all_disabled: true }
+  - { key_expr: "shidou/rpc/dev/push_overlay",          service: "shidou_sys", req: "shidou.v1.DevOverlayPushRequest",     resp: "shidou.v1.AckResponse",               lane: "normal", min_role: "admin", requires_dev_profile: true }
+  - { key_expr: "shidou/rpc/dev/status",                service: "shidou_sys", req: "shidou.v1.Empty",                     resp: "shidou.v1.DevOverlayStatusResponse",  lane: "normal", min_role: "viewer" }
+  - { key_expr: "shidou/rpc/dev/reset",                 service: "shidou_sys", req: "shidou.v1.Empty",                     resp: "shidou.v1.AckResponse",               lane: "normal", min_role: "admin", requires_dev_profile: true, requires_all_disabled: true }
+  # --- OTA (shidou_sys) ---
+  - { key_expr: "shidou/rpc/ota/upload_init",     service: "shidou_sys", req: "shidou.v1.OtaUploadInitRequest",  resp: "shidou.v1.OtaUploadInitResponse",  lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/ota/upload_chunk",    service: "shidou_sys", req: "shidou.v1.OtaUploadChunkRequest", resp: "shidou.v1.OtaUploadChunkResponse", lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/ota/upload_finalize", service: "shidou_sys", req: "shidou.v1.OtaFinalizeRequest",    resp: "shidou.v1.OtaFinalizeResponse",    lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/ota/job_prepare",     service: "shidou_sys", req: "shidou.v1.OtaJobPrepareRequest",  resp: "shidou.v1.OtaJobPrepareResponse",  lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/ota/job_commit",      service: "shidou_sys", req: "shidou.v1.OtaJobCommitRequest",   resp: "shidou.v1.ActionHandle",           lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/ota/job_cancel",      service: "shidou_sys", req: "shidou.v1.OtaJobCancelRequest",   resp: "shidou.v1.AckResponse",            lane: "fast",   min_role: "admin" }
+  - { key_expr: "shidou/rpc/ota/job_status",      service: "shidou_sys", req: "shidou.v1.OtaJobStatusRequest",   resp: "shidou.v1.OtaJobStatus",           lane: "fast",   min_role: "viewer" }
+  - { key_expr: "shidou/rpc/ota/get_inventory",   service: "shidou_sys", req: "shidou.v1.Empty",                 resp: "shidou.v1.OtaVersionInventory",    lane: "fast",   min_role: "viewer" }
+  - { key_expr: "shidou/rpc/ota/rollback",        service: "shidou_sys", req: "shidou.v1.OtaRollbackRequest",    resp: "shidou.v1.ActionHandle",           lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/ota/usb_apply",       service: "shidou_sys", req: "shidou.v1.OtaUsbApplyRequest",    resp: "shidou.v1.ActionHandle",           lane: "normal", min_role: "admin" }
+  # --- App Runtime (shidou_sys) ---
+  - { key_expr: "shidou/rpc/app/install",         service: "shidou_sys", req: "shidou.v1.AppInstallRequest",      resp: "shidou.v1.ActionHandle",           lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/app/upgrade",         service: "shidou_sys", req: "shidou.v1.AppInstallRequest",      resp: "shidou.v1.ActionHandle",           lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/app/rollback",        service: "shidou_sys", req: "shidou.v1.AppLifecycleRequest",    resp: "shidou.v1.ActionHandle",           lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/app/uninstall",       service: "shidou_sys", req: "shidou.v1.AppLifecycleRequest",    resp: "shidou.v1.AckResponse",            lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/app/start",           service: "shidou_sys", req: "shidou.v1.AppLifecycleRequest",    resp: "shidou.v1.AckResponse",            lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/app/stop",            service: "shidou_sys", req: "shidou.v1.AppLifecycleRequest",    resp: "shidou.v1.AckResponse",            lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/app/set_auto_start",  service: "shidou_sys", req: "shidou.v1.AppSetAutoStartRequest", resp: "shidou.v1.AckResponse",            lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/app/pause",           service: "shidou_sys", req: "shidou.v1.AppLifecycleRequest",    resp: "shidou.v1.AckResponse",            lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/app/resume",          service: "shidou_sys", req: "shidou.v1.AppLifecycleRequest",    resp: "shidou.v1.AckResponse",            lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/app/set_param",       service: "shidou_sys", req: "shidou.v1.AppSetParamRequest",     resp: "shidou.v1.AckResponse",            lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/app/list",            service: "shidou_sys", req: "shidou.v1.Empty",                  resp: "shidou.v1.AppFleetState",          lane: "normal", min_role: "viewer" }
+  - { key_expr: "shidou/rpc/app/get_manifest",    service: "shidou_sys", req: "shidou.v1.AppLifecycleRequest",    resp: "shidou.v1.AppManifestResponse",    lane: "normal", min_role: "viewer" }
+  - { key_expr: "shidou/rpc/app/get_permissions", service: "shidou_sys", req: "shidou.v1.AppLifecycleRequest",    resp: "shidou.v1.AppPermissionsResponse", lane: "normal", min_role: "viewer" }
+  # --- Telemetry (shidou_telemetry) ---
+  - { key_expr: "shidou/rpc/telemetry/get_snapshot",          service: "shidou_telemetry", req: "shidou.v1.Empty",                      resp: "shidou.v1.RobotGlobalState",     lane: "fast",   min_role: "viewer" }
+  - { key_expr: "shidou/rpc/telemetry/get_fault_history",     service: "shidou_telemetry", req: "shidou.v1.FaultHistoryRequest",        resp: "shidou.v1.FaultHistoryResponse", lane: "normal", min_role: "viewer" }
+  - { key_expr: "shidou/rpc/telemetry/get_diagnostics",       service: "shidou_telemetry", req: "shidou.v1.Empty",                      resp: "shidou.v1.DiagnosticsResponse",  lane: "normal", min_role: "viewer" }
+  - { key_expr: "shidou/rpc/telemetry/query_logs",            service: "shidou_telemetry", req: "shidou.v1.QueryLogsRequest",           resp: "shidou.v1.QueryLogsResponse",    lane: "normal", min_role: "viewer" }
+  - { key_expr: "shidou/rpc/telemetry/set_log_level",         service: "shidou_telemetry", req: "shidou.v1.SetLogLevelRequest",         resp: "shidou.v1.AckResponse",          lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/telemetry/set_telemetry_rate",    service: "shidou_telemetry", req: "shidou.v1.SetTelemetryRateRequest",    resp: "shidou.v1.AckResponse",          lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/telemetry/freeze_blackbox",       service: "shidou_telemetry", req: "shidou.v1.FreezeBlackboxRequest",      resp: "shidou.v1.BlackboxMeta",         lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/telemetry/export_blackbox",       service: "shidou_telemetry", req: "shidou.v1.ExportBlackboxRequest",      resp: "shidou.v1.ActionHandle",         lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/telemetry/export_support_bundle", service: "shidou_telemetry", req: "shidou.v1.ExportSupportBundleRequest", resp: "shidou.v1.ActionHandle",         lane: "normal", min_role: "admin" }
+  # --- L4 Capability Plugins (shidou.cap.{slam,nav,perception}) ---
+  - { key_expr: "shidou/rpc/slam/start_mapping",  service: "shidou.cap.slam",       req: "shidou.v1.SlamStartMappingRequest",  resp: "shidou.v1.AckResponse",              lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/slam/save_map",       service: "shidou.cap.slam",       req: "shidou.v1.SlamSaveMapRequest",       resp: "shidou.v1.SlamMapMeta",              lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/slam/load_map",       service: "shidou.cap.slam",       req: "shidou.v1.SlamLoadMapRequest",       resp: "shidou.v1.AckResponse",              lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/slam/relocalize",     service: "shidou.cap.slam",       req: "shidou.v1.SlamRelocalizeRequest",    resp: "shidou.v1.AckResponse",              lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/slam/get_map",        service: "shidou.cap.slam",       req: "shidou.v1.SlamLoadMapRequest",       resp: "shidou.v1.SlamGetMapResponse",       lane: "normal", min_role: "viewer" }
+  - { key_expr: "shidou/rpc/slam/health",         service: "shidou.cap.slam",       req: "shidou.v1.Empty",                    resp: "shidou.v1.CapabilityHealthResponse", lane: "fast",   min_role: "viewer" }
+  - { key_expr: "shidou/rpc/nav/set_goal",        service: "shidou.cap.nav",        req: "shidou.v1.NavGoalRequest",           resp: "shidou.v1.ActionHandle",             lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/nav/cancel",          service: "shidou.cap.nav",        req: "shidou.v1.ActionCancelRequest",      resp: "shidou.v1.AckResponse",              lane: "fast",   min_role: "admin" }
+  - { key_expr: "shidou/rpc/nav/health",          service: "shidou.cap.nav",        req: "shidou.v1.Empty",                    resp: "shidou.v1.CapabilityHealthResponse", lane: "fast",   min_role: "viewer" }
+  - { key_expr: "shidou/rpc/perception/set_task", service: "shidou.cap.perception", req: "shidou.v1.PerceptionSetTaskRequest", resp: "shidou.v1.AckResponse",              lane: "normal", min_role: "admin" }
+  - { key_expr: "shidou/rpc/perception/health",   service: "shidou.cap.perception", req: "shidou.v1.Empty",                    resp: "shidou.v1.CapabilityHealthResponse", lane: "fast",   min_role: "viewer" }
