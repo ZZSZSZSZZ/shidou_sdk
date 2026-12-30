@@ -1,0 +1,204 @@
+// proto/shidou/v1/ops.proto
+syntax = "proto3";
+package shidou.v1;
+
+import "shidou/v1/options.proto";
+import "shidou/v1/common.proto";
+
+message NetInterfaceStatus {
+  string name        = 1; // "eth0" | "wlan0"
+  string mode        = 2; // "dhcp" | "static" | "link_local" | "ap" | "sta" | "down"
+  string ipv4        = 3;
+  uint32 prefix_len  = 4; // CIDR 前缀长度 (0-32)
+  string gateway     = 5;
+  string mac         = 6;
+  string ssid        = 7;
+  int32 rssi_dbm     = 8;
+  bool carrier_up    = 9;
+}
+
+message NetStatusResponse {
+  repeated NetInterfaceStatus interfaces = 1;
+  string mdns_hostname                   = 2; // sd-<sn>.local
+  bool commit_confirm_pending            = 3;
+  uint32 commit_confirm_remaining_sec    = 4;
+  string ntp_server                      = 5;
+  bool ntp_synced                        = 6;
+}
+
+message WifiScanItem {
+  string ssid       = 1;
+  string bssid      = 2;
+  int32  rssi_dbm   = 3;
+  uint32 channel    = 4;
+  string security   = 5; // "WPA2" | "WPA3" | "OPEN"
+}
+message WifiScanResponse { repeated WifiScanItem networks = 1; }
+
+message NetMutationResponse {
+  string transaction_id = 1; // 供 shidou/rpc/net/confirm 在 confirm_sec 内确认
+  uint32 confirm_sec    = 2;
+  bool   applied        = 3;
+}
+
+message WifiSetRequest {
+  string ssid             = 1;
+  string psk              = 2 [(shidou.v1.sensitive) = true];
+  bool commit_confirm     = 3; // 默认 true (60s 未确认自动回滚)
+  uint32 confirm_sec      = 4; // 默认 60
+}
+
+message ApSetRequest {
+  string psk              = 1 [(shidou.v1.sensitive) = true]; // 8-63 ASCII
+  uint32 channel          = 2; // 1-11 (2.4G) 或 36/40/44/48 (5G)
+  bool commit_confirm     = 3;
+  bool reset_to_factory   = 4; // true 时忽略 psk，恢复出厂铭牌密码
+}
+
+message IpSetRequest {
+  string iface            = 1; // "eth0" | "wlan0"
+  string mode             = 2; // "dhcp" | "static"
+  string ipv4_cidr        = 3; // 如 "192.168.10.50/24"
+  string gateway          = 4;
+  repeated string dns     = 5;
+  bool commit_confirm     = 6;
+}
+
+message NetConfirmRequest { string transaction_id = 1; }
+message NtpSetRequest     { repeated string servers = 1; }
+
+message DeviceIdentity {
+  string sn           = 1;
+  string alias        = 2;
+  string hardware_sku = 3;
+  string mfg_date     = 4;
+  string soc_uid_hash = 5; // SHA-256 截断 16-hex 展示，不暴露原始敏感位
+  bool signature_valid = 6;
+}
+message SetAliasRequest { string alias = 1; }
+message InitDevIdentityRequest {
+  string model_code = 1; // 缺省取机型配置；别名 model
+  string seq4       = 2; // v1 流水号 4 位；别名 seq
+  string sn         = 3; // 显式 SHIDOU-SN-v2/v1，提供时直接校验写入
+  string format     = 4; // "v2"(默认) | "v1" | "soc_uid" | "opaque"；别名 sn_format
+  bool   random     = 5; // 仅 v2；true 使用 CSPRNG，缺省按 soc_uid 派生
+  string yymm       = 6; // v1 年月 YYMM；别名 year_month；缺省取制造日期
+  uint32 sequence   = 7; // v1 数字流水号，写入前格式化为 4 位
+} // 仅 dev 分配
+
+message PowerCommandRequest {
+  string action      = 1; // "reboot" | "shutdown"
+  bool immediate     = 2; // true 时跳过 park_before_disable
+  string reason      = 3;
+}
+
+message ServiceControlRequest {
+  string service_name    = 1;
+  string action          = 2; // "start" | "stop" | "restart" | "enable" | "disable"
+  bool force_safe_stop   = 3; // 停 motion/control 时显式允许先安全失能
+}
+
+message ModelManifest {
+  string model_code             = 1;
+  string active_variant         = 2;
+  string urdf_sha256            = 3;
+  string assets_sha256          = 4;
+  repeated string available_variants = 5;
+  repeated string planning_groups    = 6;
+  bool model_override_active    = 7;
+  string variant                = 8;  // 当前生效变体
+  string factory_variant        = 9;  // 出厂绑定变体；未绑定时等于默认变体
+  optional uint32 dof           = 10; // 变体自由度数；清单未声明时不填
+  repeated string allowed_variants   = 11; // 当前身份允许切换的变体
+  repeated ModelWiringItem motor_overrides = 12; // 单机接线配置（prod/dev 均生效）
+  BuildProfile build_profile    = 13; // dev | prod 构建档位
+  map<string, string> bus_remap = 14; // 总线级重映射（如 "can1" -> "can0"）
+}
+
+message ModelSelectVariantRequest {
+  string variant          = 1;
+  bool   force_stop       = 2;
+  bool   reset_to_factory = 3;
+  optional bool reload_services = 4; // 缺省 true；显式 false 跳过重启在跑服务
+}
+message ModelSelectVariantResponse {
+  bool            ok                    = 1;
+  string          detail                = 2;
+  string          active_variant        = 3;
+  string          factory_variant       = 4;
+  repeated string allowed_variants      = 5;
+  bool            model_override_active = 6;
+  bool            forced_safe_stop      = 7;
+  repeated string reloaded_units        = 8;
+  repeated string reload_errors         = 9;
+  string          variant               = 10; // 同 active_variant
+  string          default_variant       = 11;
+  repeated string available_variants    = 12;
+  optional string variant_file          = 13; // 仅 prod：variant.yaml 路径
+  optional string wiring_file           = 14; // 仅 dev：hw_wiring.yaml 路径
+}
+message ModelWiringItem {
+  uint32 motor_id  = 1;
+  string bus_id    = 2; // "can0" | "can1" | "can2"
+  uint32 can_id    = 3;
+  int32 direction  = 4; // +1 | -1
+  bool enabled     = 5;
+  optional uint32 phase = 6; // 0=每周期，1..phase_modulus=分相轮询槽
+}
+message ModelSetWiringRequest {
+  repeated ModelWiringItem items = 1;
+  bool force_stop = 2;
+  map<string, string> bus_remap = 3;
+  optional bool reload_services = 4;
+}
+message ModelGetUrdfResponse  { string urdf_xml = 1; string urdf_sha256 = 2; }
+message ModelGetAssetRequest  { string asset_rel_path = 1; uint32 chunk_index = 2; }
+message ModelAssetChunk       { string asset_rel_path = 1; uint32 chunk_index = 2; uint32 total_chunks = 3; bytes data = 4; string sha256 = 5; }
+message ModelKinematicsMetaResponse { string kinematics_yaml = 1; string srdf_xml = 2; }
+message ModelExportDiffResponse     { string diff_yaml = 1; }
+
+message MaintScriptInfo     { string script_id = 1; string title_zh = 2; string sha256 = 3; bool requires_all_disabled = 4; }
+message MaintScriptListResponse { repeated MaintScriptInfo scripts = 1; }
+message MaintExecRequest    { string script_id = 1; repeated string args = 2; }
+message FactoryDiagActivateRequest {
+  string ticket_json = 1 [(shidou.v1.sensitive) = true]; // 签名 FactoryDiagTicket 原文 JSON
+}
+message FactoryDiagStatusResponse {
+  bool   active        = 1;
+  string ticket_id     = 2;
+  uint32 ssh_port      = 3;
+  uint64 remaining_sec = 4;
+}
+
+message DevOverlayPushRequest {
+  string target     = 1; // 服务名或 app_id
+  string sha256     = 2;
+  bool persist      = 3;
+  bool force_stop   = 4;
+  string git_commit = 5;
+  string upload_session_id = 6; // 经 4MB 分片上传获得
+}
+message DevOverlayStatusResponse {
+  BuildProfile   build_profile   = 1;
+  BuildIntegrity build_integrity = 2;
+  repeated string active_targets = 3;
+}
+message DoctorRequest { bool diff_overrides = 1; }
+message DoctorReport  { bool all_passed = 1; string report_json = 2; }
+
+message CapabilityActionSpec {
+  string action_id        = 1;
+  string label            = 2;
+  string rpc_endpoint     = 3;
+  string params_schema_json = 4;
+}
+message CapabilitySpec {
+  string cap_name                  = 1; // 如 "net" | "nav" | "led"
+  string source                    = 2; // "sys_module" | "spkg"
+  string schema_hash               = 3;
+  repeated CapabilityActionSpec actions = 4;
+}
+message CapabilityListResponse {
+  string aggregate_schema_hash     = 1;
+  repeated CapabilitySpec items    = 2;
+}

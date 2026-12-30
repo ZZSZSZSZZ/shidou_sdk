@@ -1,0 +1,5 @@
+foreach(_shidou_sdk_part IN ITEMS cpp cli bridge)
+  if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${_shidou_sdk_part}/CMakeLists.txt")
+    add_subdirectory(${_shidou_sdk_part})
+  endif()
+endforeach()

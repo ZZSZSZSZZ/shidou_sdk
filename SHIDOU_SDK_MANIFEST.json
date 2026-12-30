@@ -1,0 +1,689 @@
+{
+  "files": [
+    {
+      "path": "CMakeLists.txt",
+      "sha256": "e34f1756720603682e65ba58d97e078cfc29ff0de85bd2ce1192b036852cefca",
+      "size": 245
+    },
+    {
+      "path": "Cargo.toml",
+      "sha256": "b75070c5d01ae4e551357881e47bfe301b0eb39ce8eca1feed7b83f0d681fb2a",
+      "size": 173
+    },
+    {
+      "path": "README.md",
+      "sha256": "13d582b0f00e98f00c5da9cc9122fb8c81278369e5cdfc7bc281deaf0c4f37f2",
+      "size": 16870
+    },
+    {
+      "path": "cmake/CompilerBaseline.cmake",
+      "sha256": "12c237444561feeeec2c6dcac7708d711e0a6d6434ef18b93a63bf39ae22ef54",
+      "size": 1661
+    },
+    {
+      "path": "sdk/CMakeLists.txt",
+      "sha256": "2d87d12161727601f27fea0de96500a4262a152b7977339eff782a5860e96b30",
+      "size": 193
+    },
+    {
+      "path": "sdk/README.md",
+      "sha256": "13d582b0f00e98f00c5da9cc9122fb8c81278369e5cdfc7bc281deaf0c4f37f2",
+      "size": 16870
+    },
+    {
+      "path": "sdk/VERSION",
+      "sha256": "c45b3c1127034ba0885a8169b579e9abb71a277f17dc7af410895744672d20fe",
+      "size": 11
+    },
+    {
+      "path": "sdk/cpp/CMakeLists.txt",
+      "sha256": "a83eea6bda4f0d9a6b7729b00c174709c8cb6eaf7c96076c1770aa9d82f2ef9a",
+      "size": 5437
+    },
+    {
+      "path": "sdk/cpp/README.md",
+      "sha256": "769af8e492f1d0767569193c69b91662d3690e02ef87c15d8343e8d24a7b5852",
+      "size": 13720
+    },
+    {
+      "path": "sdk/cpp/examples/01_connect.cpp",
+      "sha256": "ea93d66f2b70136dff63af5359c96c0fafac75facd02685a92a424c7871be4a5",
+      "size": 4332
+    },
+    {
+      "path": "sdk/cpp/examples/02_query_state.cpp",
+      "sha256": "bc449aa98230c4858ec9b0715eac0f1e32ba5c84a594bad8441a7c11a871f135",
+      "size": 6313
+    },
+    {
+      "path": "sdk/cpp/examples/03_capabilities.cpp",
+      "sha256": "4cfcb00fc84346a33c3f480f75d41e145c46558adb37f8f3b048e53a902848c1",
+      "size": 6797
+    },
+    {
+      "path": "sdk/cpp/examples/04_subscribe.cpp",
+      "sha256": "611ba969b1e3c38ee3b58627a7221f94fb39908d093000a255aa1b1710e76d6f",
+      "size": 10019
+    },
+    {
+      "path": "sdk/cpp/examples/05_assets.cpp",
+      "sha256": "6f56d5cab8bd4e6e2ef500494c2b0172f063d8170df14593bef04d791d36eeb1",
+      "size": 5727
+    },
+    {
+      "path": "sdk/cpp/examples/06_robot_motion.cpp",
+      "sha256": "e23ddcbdcc4b38c8e0876e4f04283ede779eb02243f95bb47ac58a607b79b327",
+      "size": 16029
+    },
+    {
+      "path": "sdk/cpp/examples/07_lease_actuators.cpp",
+      "sha256": "05c75f7d8bf41aa343901726bfae84d0345ea8e6ffcbce2736f03e6b8daa6d8d",
+      "size": 18810
+    },
+    {
+      "path": "sdk/cpp/examples/08_cartesian_and_presets.cpp",
+      "sha256": "2dc5d9003c9f9f30d0d3c85f8961b2d99e7158120aae0e8db084be51b5c4e949",
+      "size": 10834
+    },
+    {
+      "path": "sdk/cpp/examples/09_gripper_lift_chassis.cpp",
+      "sha256": "bc142c8a589c88fb8bf29f1afb13d23f77e45f9c6514ffcd27e8bd47df26db18",
+      "size": 10942
+    },
+    {
+      "path": "sdk/cpp/examples/10_modes_and_recovery.cpp",
+      "sha256": "be088dd37331253e53ef9d4b04ab8a2ab8601f7306999bc544bc907565e25f8d",
+      "size": 11533
+    },
+    {
+      "path": "sdk/cpp/examples/11_impedance_and_servo.cpp",
+      "sha256": "476ca521423708ef728e76eff6a77c0e86d545507b5fa9fc40955f1fec3d43e8",
+      "size": 16219
+    },
+    {
+      "path": "sdk/cpp/examples/12_diagnostics_and_faults.cpp",
+      "sha256": "a60e20ca0730ae327417045b357479d0144a5e633c2fcac92bc24067ec4327c5",
+      "size": 8973
+    },
+    {
+      "path": "sdk/cpp/include/shidou_sdk/assets.hpp",
+      "sha256": "5b15c1d763bd8464557ddb5021c06a8df3eec76981413f6b4f82ef4e14bad5d8",
+      "size": 1423
+    },
+    {
+      "path": "sdk/cpp/include/shidou_sdk/client.hpp",
+      "sha256": "2edf364c41e90f87a14a49efacae678accae0316c1bebf1994058b3e91b47cef",
+      "size": 26917
+    },
+    {
+      "path": "sdk/cpp/include/shidou_sdk/errors.hpp",
+      "sha256": "1680cc1393b37754866f5979491e97981b676c44b5ff3304b59acd989d07cb6f",
+      "size": 3482
+    },
+    {
+      "path": "sdk/cpp/include/shidou_sdk/json.hpp",
+      "sha256": "7ddb41adfb0d24b7c195360d7417b68b242c4ab6d1cb40b7a15e7daa24955509",
+      "size": 3476
+    },
+    {
+      "path": "sdk/cpp/include/shidou_sdk/pacer.hpp",
+      "sha256": "b0ccaccb3722259a2135416f0246348b404f1745b6fc3aa29fe4fbf7fb942acc",
+      "size": 3308
+    },
+    {
+      "path": "sdk/cpp/include/shidou_sdk/robot.hpp",
+      "sha256": "49e53583b17dc142031ff346a4acb8b976a4ab294ef16d154f56d6ae94797c87",
+      "size": 35484
+    },
+    {
+      "path": "sdk/cpp/include/shidou_sdk/subscription.hpp",
+      "sha256": "0aebfbba1b8b5ce1345993ad146c73e93cb18b424ad796f11bbc0ab47867ad4c",
+      "size": 7126
+    },
+    {
+      "path": "sdk/cpp/include/shidou_sdk/transport.hpp",
+      "sha256": "d5f5c73b0f85723bcc029a4b74f054c40366425396630a9f9fca0a999c0d9c84",
+      "size": 3986
+    },
+    {
+      "path": "sdk/cpp/src/assets.cpp",
+      "sha256": "47eb88b7eb5e176dcbdf3b913a20b2863b5151d443be0f10684cf340275cc60e",
+      "size": 26688
+    },
+    {
+      "path": "sdk/cpp/src/assets_internal.hpp",
+      "sha256": "079da7873227dc2fc202a231ab261c9cce013aa5a8258292ec129a5a034a750c",
+      "size": 820
+    },
+    {
+      "path": "sdk/cpp/src/client.cpp",
+      "sha256": "38eb26402319c74799698050d295418a920adf31be73e77fa2259dc04f8e7374",
+      "size": 69932
+    },
+    {
+      "path": "sdk/cpp/src/errors.cpp",
+      "sha256": "a8b7e7a50c8626d190f1effb182f4601eb8c2d6194c1fea2c83a907364ee7a2d",
+      "size": 1080
+    },
+    {
+      "path": "sdk/cpp/src/json.cpp",
+      "sha256": "3166ac42f00d895360187962fceb7f429eb66cf883daa82e377e867747433ad9",
+      "size": 18486
+    },
+    {
+      "path": "sdk/cpp/src/mapping.cpp",
+      "sha256": "5a8a49cc31488ccc538267b8454b83f157832ea50fa990b6dc1f7e4ab94d6f5e",
+      "size": 36980
+    },
+    {
+      "path": "sdk/cpp/src/mapping.hpp",
+      "sha256": "23c5b27e0f9147078f5dd94f82a7598ceef70fcf32eb956c7f3230e324ce971d",
+      "size": 2920
+    },
+    {
+      "path": "sdk/cpp/src/robot.cpp",
+      "sha256": "3bf3bee7ff5be57d8db16f72818e4e6f059ef8f1f59b2e8f79c38728ac0e9792",
+      "size": 49534
+    },
+    {
+      "path": "sdk/cpp/src/tls.cpp",
+      "sha256": "68509f94578c365cfceefbdd8cf1960fe2ba8aaca8b66307e214a718bea430ef",
+      "size": 40429
+    },
+    {
+      "path": "sdk/cpp/src/tls.hpp",
+      "sha256": "02fa2a75f3a3357a5a90af7117eacd0d2f7a627195391c0125a78352bf498b0f",
+      "size": 2787
+    },
+    {
+      "path": "sdk/cpp/src/transport.cpp",
+      "sha256": "6e7b735816054b7980bb794099aed1f12c73a13c3d782d4e61f5ad92d69244fe",
+      "size": 26428
+    },
+    {
+      "path": "sdk/cpp/tests/test_sdk.cpp",
+      "sha256": "5fb6973fd894f0940a774f6dbe134b5a161c9588596f7b2c07b8a1aaed8b7422",
+      "size": 27609
+    },
+    {
+      "path": "sdk/python/README.md",
+      "sha256": "c9059167df7713017c440459474dcf73f1d35ad98cc7369dbea656ad548d0868",
+      "size": 14213
+    },
+    {
+      "path": "sdk/python/build_native.py",
+      "sha256": "ab03accdaba0c29a4a1cba2c94995a27b25f6aff10da434971f2f02237eca229",
+      "size": 4568
+    },
+    {
+      "path": "sdk/python/examples/01_connect.py",
+      "sha256": "1d5cff6539fe97cb9a113f386e4e413fd0995f250e0520b19a401a2862b57181",
+      "size": 3685
+    },
+    {
+      "path": "sdk/python/examples/02_query_state.py",
+      "sha256": "f1208e41efacefb6dcba57f8133074f4044b25a62972b8a24a32b38ae96303d8",
+      "size": 5714
+    },
+    {
+      "path": "sdk/python/examples/03_capabilities.py",
+      "sha256": "f38f6213b10500020be561f229f712d322e43cb69968a1c0bd5050be53cbb9f6",
+      "size": 5525
+    },
+    {
+      "path": "sdk/python/examples/04_subscribe.py",
+      "sha256": "c0e9a916d010b057622bb27f0ceac68b3efcfafacbd6a9bb084a23aac79780f2",
+      "size": 8869
+    },
+    {
+      "path": "sdk/python/examples/05_assets.py",
+      "sha256": "81637056a8360157ea90c00404c8cc9aa8b1b977144cd1629d914632ca67fd42",
+      "size": 4729
+    },
+    {
+      "path": "sdk/python/examples/06_robot_motion.py",
+      "sha256": "a7b2e5daed70ce21058c8cbe72f4bb7ffb1edf4618cc6e6a98c4df6356ab7742",
+      "size": 11999
+    },
+    {
+      "path": "sdk/python/examples/07_lease_actuators.py",
+      "sha256": "adcd8c0936e66bb3a1e1aeab83acd869422e7c3abb69b4673af8b0ac0e5b54ba",
+      "size": 13519
+    },
+    {
+      "path": "sdk/python/examples/08_cartesian_and_presets.py",
+      "sha256": "e5bfc083b91c98f6b3f8caba6be905307484746cd5c22115cdfd13e0a8a0a289",
+      "size": 8105
+    },
+    {
+      "path": "sdk/python/examples/09_gripper_lift_chassis.py",
+      "sha256": "8b3006cf9b31f4acffbd1bbb2d94e975532fa19d6afd8c00fb263aa87d0d8dfc",
+      "size": 8965
+    },
+    {
+      "path": "sdk/python/examples/10_modes_and_recovery.py",
+      "sha256": "b4a1428b8259f8091053a1d6dbd010e3746affcee47206566458ea44714ec45d",
+      "size": 9686
+    },
+    {
+      "path": "sdk/python/examples/11_impedance_and_servo.py",
+      "sha256": "76029e4778cc951e607f9210209002555b0690cb2565ba96563ab058d4275cbe",
+      "size": 12581
+    },
+    {
+      "path": "sdk/python/examples/12_diagnostics_and_faults.py",
+      "sha256": "fdd0781fab0a3383a549fda4a4d185a5d608e8510cf2342c8df72a06c6b1106a",
+      "size": 7532
+    },
+    {
+      "path": "sdk/python/examples/13_calibration.py",
+      "sha256": "0aced1055e5cdd1831469e75af62275df99dd9b4b35231be32d18309ccbee479",
+      "size": 8737
+    },
+    {
+      "path": "sdk/python/nanobind/CMakeLists.txt",
+      "sha256": "9902c4df0394fd0a7567bcdd04e3790aa1a98169e61bb89980811aee87d1a656",
+      "size": 4109
+    },
+    {
+      "path": "sdk/python/nanobind/src/native_module.cpp",
+      "sha256": "44a08fd54e22809fadeb4d07ba77d26ffa75dcd0ea742799136589d9a14dce54",
+      "size": 24632
+    },
+    {
+      "path": "sdk/python/pyproject.toml",
+      "sha256": "f109865500a54ce34871ad0710b708b776a4f947b6d42ab9a71f83a07466f93c",
+      "size": 526
+    },
+    {
+      "path": "sdk/python/setup.py",
+      "sha256": "331ab81e8e15fff3651a408583967d9b6cbe3902a50652bcedec7b0cb29be204",
+      "size": 4993
+    },
+    {
+      "path": "sdk/python/shidou_sdk/__init__.py",
+      "sha256": "e58e35cf84949b21a166d9ce74dc48511ac05097c19ec3b06024800aaf5d0568",
+      "size": 2957
+    },
+    {
+      "path": "sdk/python/shidou_sdk/_spec.py",
+      "sha256": "531ed1053934f144005b27f51461fc95d0a50da9b924268aa4577f2305f670f9",
+      "size": 8070
+    },
+    {
+      "path": "sdk/python/shidou_sdk/assets.py",
+      "sha256": "3f3840c243e249ec5ea9750a3310aba37c57daec86dcf99d75e62975daae6973",
+      "size": 17359
+    },
+    {
+      "path": "sdk/python/shidou_sdk/client.py",
+      "sha256": "61681dac0c7277970090bae776d98e38fd8ad7dbbe512c03c5749d593ffc41c0",
+      "size": 53286
+    },
+    {
+      "path": "sdk/python/shidou_sdk/errors.py",
+      "sha256": "989a4876935625ad0f8e02754f432eb17519925bfe3b3037f44108a6269bfeaf",
+      "size": 2744
+    },
+    {
+      "path": "sdk/python/shidou_sdk/lease.py",
+      "sha256": "5b31199bc01cee21e5ff237a8d35a1503d4d623765d47c1bc55e4cadb2602338",
+      "size": 8071
+    },
+    {
+      "path": "sdk/python/shidou_sdk/mapping.py",
+      "sha256": "34886191faacd0a6da7236e2b388f30cd278c26031247ea96d7cff681b9bf97f",
+      "size": 31596
+    },
+    {
+      "path": "sdk/python/shidou_sdk/native.py",
+      "sha256": "d0f00dea9882f17a7901539e64822c8a3b969b559753df4a0c0a238f556c0608",
+      "size": 620
+    },
+    {
+      "path": "sdk/python/shidou_sdk/pacer.py",
+      "sha256": "68119ecbc11aef8abf915d717bfc2855d6c5efcb935d50acd04bdf99ed75e162",
+      "size": 3541
+    },
+    {
+      "path": "sdk/python/shidou_sdk/robot.py",
+      "sha256": "85f9f6ec99eedd69f77816af3c11ceecfbdd1c307d218007e3a088b4f76c356d",
+      "size": 85793
+    },
+    {
+      "path": "sdk/python/shidou_sdk/targets.py",
+      "sha256": "82122c623a3ac42725ec32578d27991566ab23165427873f09368f1edde40570",
+      "size": 11320
+    },
+    {
+      "path": "sdk/python/shidou_sdk/tls.py",
+      "sha256": "8e8051a09c39cb5088357b8eb08185753f3698327b3ca6475ca6558ad5310917",
+      "size": 33030
+    },
+    {
+      "path": "sdk/python/shidou_sdk/transport.py",
+      "sha256": "08eceaa971abf35b99bea56d9d4b62d0d6eb594ca6fe975067adeffe8718cdee",
+      "size": 27944
+    },
+    {
+      "path": "sdk/rust/Cargo.toml",
+      "sha256": "01aa87bf1e18cba1f006b436d0ff2c542b4e073f2089d90230783d2ba69697d4",
+      "size": 482
+    },
+    {
+      "path": "sdk/rust/README.md",
+      "sha256": "6e41ff81324587b1f3c666c19b6696db9b6e114df227888a4bff5a8ea2a948b4",
+      "size": 12710
+    },
+    {
+      "path": "sdk/rust/examples/01_connect.rs",
+      "sha256": "49c7aef6b51c63198191aa81243226220bf32da59462ad5434fafbe829c08dd9",
+      "size": 4473
+    },
+    {
+      "path": "sdk/rust/examples/02_query_state.rs",
+      "sha256": "b5ea1caa1dd5ae184f1c5e99ec4a9c16cfa5e12b0503314662bf7d23c9113eca",
+      "size": 6771
+    },
+    {
+      "path": "sdk/rust/examples/03_capabilities.rs",
+      "sha256": "eaa4d31252202999407cd849f9bb560f60f5dd90cd9ef34a1ff75ad0bdd75cf7",
+      "size": 6940
+    },
+    {
+      "path": "sdk/rust/examples/04_subscribe.rs",
+      "sha256": "88f2b599b6a5c6bc97b9d27155ba65fad424bdf6675bb3f18ca14d1235324efb",
+      "size": 11508
+    },
+    {
+      "path": "sdk/rust/examples/05_assets.rs",
+      "sha256": "b8361e9e873215132b6779ecb26ea1aedf743c90b716e7e59a924dcb7c821c0c",
+      "size": 6077
+    },
+    {
+      "path": "sdk/rust/examples/06_robot_motion.rs",
+      "sha256": "e5ac5fe5dc107682b16dc02b6e7a615375be5792ee4e541b73f177a3467cb655",
+      "size": 14997
+    },
+    {
+      "path": "sdk/rust/examples/07_lease_actuators.rs",
+      "sha256": "946b44aa34847fdf252661f2e7139e0bb52432866fcfbc5e0600740e051a54da",
+      "size": 18037
+    },
+    {
+      "path": "sdk/rust/examples/08_cartesian_and_presets.rs",
+      "sha256": "2304fb8833cc12120f2b7074ef5a0bd094085c45683a0bf9b3f614388995d3e1",
+      "size": 10951
+    },
+    {
+      "path": "sdk/rust/examples/09_gripper_lift_chassis.rs",
+      "sha256": "f59a05917a822211ac26710daba81015b229b72143e3b40996313910ace41a75",
+      "size": 10996
+    },
+    {
+      "path": "sdk/rust/examples/10_modes_and_recovery.rs",
+      "sha256": "bb23447b47b72ddcc35fbd57b025586dd0ef56e3a73222eca673d53c4b563b59",
+      "size": 11013
+    },
+    {
+      "path": "sdk/rust/examples/11_impedance_and_servo.rs",
+      "sha256": "61b24afa969af4f6ba7a692db7ab9d8ce4974ce5cd07468f79b232c19e143b5f",
+      "size": 16693
+    },
+    {
+      "path": "sdk/rust/examples/12_diagnostics_and_faults.rs",
+      "sha256": "f698f4add947b7e9c24a62ea7d400bc4a0bede5112506b3abb6d23bab5bf63e8",
+      "size": 8614
+    },
+    {
+      "path": "sdk/rust/src/assets.rs",
+      "sha256": "eaac62beac3bb2e8e5d993a39f362d99550470f15aba73bd2e2b63c29f4ce59b",
+      "size": 30018
+    },
+    {
+      "path": "sdk/rust/src/client.rs",
+      "sha256": "bda8ff585bdca06fada8495b4aa150bdf1a01e5318e831e8a7662a7d63553cbb",
+      "size": 71901
+    },
+    {
+      "path": "sdk/rust/src/error.rs",
+      "sha256": "898a437bff59130fc48012f7063bf5dd2af31043cc1c12d98a4c4561e7c590d6",
+      "size": 7211
+    },
+    {
+      "path": "sdk/rust/src/json.rs",
+      "sha256": "f70f79c42f31acb01583336e5cfa159c7736a3f1dda3d9dbee5acb59048b99cb",
+      "size": 42516
+    },
+    {
+      "path": "sdk/rust/src/lease.rs",
+      "sha256": "a29a23a75f55439e6e7a37c532865bbbdd123e5b01a332952cc34b4dca765ff7",
+      "size": 16312
+    },
+    {
+      "path": "sdk/rust/src/lib.rs",
+      "sha256": "14af67a01ca082105e2b21fb89ee5f894dd064afb54b3f9362aa8b893ff3c401",
+      "size": 1814
+    },
+    {
+      "path": "sdk/rust/src/mapping.rs",
+      "sha256": "028af94bbb4e982e3cd9e3009b8f8ac74f59f17b9208678492e18a7e0283c9ae",
+      "size": 36598
+    },
+    {
+      "path": "sdk/rust/src/pacer.rs",
+      "sha256": "b51b171d3a2b4d139c6347e1b3b46540a960e422442bab74db8f95e62008902c",
+      "size": 4773
+    },
+    {
+      "path": "sdk/rust/src/robot.rs",
+      "sha256": "b9b0f537e1b158794c0c5965fdf15e2af8ce8a1eed90e2c743947820787e6d58",
+      "size": 104668
+    },
+    {
+      "path": "sdk/rust/src/tls.rs",
+      "sha256": "afd736816852b6dce882113a6c7eb90ef0b6fc7e263454c34b94ee1890288c57",
+      "size": 21107
+    },
+    {
+      "path": "sdk/rust/src/transport.rs",
+      "sha256": "37ca4d99a8d32fed457f21ab367d708aa28cb62c5b5a0252495cd3c83cea32bb",
+      "size": 36771
+    },
+    {
+      "path": "sdk/rust/src/trust.rs",
+      "sha256": "e547426579e7728e4266cbb5709488563b25139a2f58409f3374471824cbb7ad",
+      "size": 17917
+    },
+    {
+      "path": "sdk/rust/tests/assets.rs",
+      "sha256": "8e7c351697474ad70e10cc112d963f7f34a268947aecfaef11d222864d0ec487",
+      "size": 6364
+    },
+    {
+      "path": "sdk/rust/tests/core.rs",
+      "sha256": "efedbbf1bccf40ed5414a22f33c18a78dadca9e77dc577147e181ca809a7c23f",
+      "size": 8141
+    },
+    {
+      "path": "sdk/rust/tests/mapping.rs",
+      "sha256": "1b6ed2e71526e5d6c88fc62774bde9076f4e0a61d3ee1ba7f1571205916720f7",
+      "size": 21679
+    },
+    {
+      "path": "spec/CMakeLists.txt",
+      "sha256": "2417ff6631e15324290e4416781e2aca7319e49193c9417b5e6fd98d838816ab",
+      "size": 2612
+    },
+    {
+      "path": "spec/VERSION",
+      "sha256": "e1d49c569ae09b2ede16e2d83820a3809b35eb6c44c13ba9b5330598d6b8f43c",
+      "size": 6
+    },
+    {
+      "path": "spec/buf.gen.yaml",
+      "sha256": "0fdae41a34626e72edc0b67a18503402150f9a9d106e5c95acaf018da96425e0",
+      "size": 327
+    },
+    {
+      "path": "spec/buf.yaml",
+      "sha256": "1de8b836e81ab6739a8e67ee29f14b89182fbcbb2638e9aa6c985052494319f4",
+      "size": 96
+    },
+    {
+      "path": "spec/proto/shidou/v1/app.proto",
+      "sha256": "a6f4d209926c3a7b15006048ce44532b823872bcdaa0095bbead7fcfe4fb162e",
+      "size": 2216
+    },
+    {
+      "path": "spec/proto/shidou/v1/common.proto",
+      "sha256": "c15b5fb91c62183107a45c32a32cb302892aa85250767c9bda999175c796c8a8",
+      "size": 3344
+    },
+    {
+      "path": "spec/proto/shidou/v1/control.proto",
+      "sha256": "89b526d27a6e47bc9e27290284447d2c0a8ba2773a2e839f2fbbdf950391e167",
+      "size": 6611
+    },
+    {
+      "path": "spec/proto/shidou/v1/lease.proto",
+      "sha256": "8d54996361b306c8577edf3c17a49cbc6ff0f709b00e7964e27ea938309efe33",
+      "size": 1750
+    },
+    {
+      "path": "spec/proto/shidou/v1/log.proto",
+      "sha256": "2fa4cefafd83bf0a06d85749dacc2da427d326b9c917701c42473060ba37d05b",
+      "size": 2057
+    },
+    {
+      "path": "spec/proto/shidou/v1/motion.proto",
+      "sha256": "1aa225743ce73deafc01285eb646c3475425c963eed2ba2838c50969abd6aa75",
+      "size": 6402
+    },
+    {
+      "path": "spec/proto/shidou/v1/nav.proto",
+      "sha256": "3c10a070e7046a0b6f951355f8537e8bb23d6991df4857004de86178e2f1d7d9",
+      "size": 2230
+    },
+    {
+      "path": "spec/proto/shidou/v1/ops.proto",
+      "sha256": "73bf48a3243f3086c71e05a613607f14b5c64a19b7ed0ad500afeebaa225413e",
+      "size": 7819
+    },
+    {
+      "path": "spec/proto/shidou/v1/options.proto",
+      "sha256": "496a243ba1ad120ea58df4a0e44b75750de4211e7353d46f499382a719ca3936",
+      "size": 301
+    },
+    {
+      "path": "spec/proto/shidou/v1/ota.proto",
+      "sha256": "1a4dd038ed851d46fe98cbec90d6f654fa8650f57f34cadccbb0524959af2049",
+      "size": 2150
+    },
+    {
+      "path": "spec/proto/shidou/v1/rpc.proto",
+      "sha256": "8d73c7d84cf6e9b77e2860b5218c2070cfaf1b265e864a160f74edbe6e4240f5",
+      "size": 3343
+    },
+    {
+      "path": "spec/proto/shidou/v1/sensor.proto",
+      "sha256": "1f11f577c2511b7cc5e3490b975b01603c6600cdb31d10f33a16f935a34c058f",
+      "size": 2859
+    },
+    {
+      "path": "spec/proto/shidou/v1/state.proto",
+      "sha256": "87ea8b667cba4211698a31cadda1ddbccc68f43ca3f1d67e54a127bc26fab47b",
+      "size": 4091
+    },
+    {
+      "path": "spec/registry/fault_codes.yaml",
+      "sha256": "58db6e5d109e5cba4704205adb4de44d50e4b09d7c6b5a210b870a25d02887cf",
+      "size": 18668
+    },
+    {
+      "path": "spec/registry/ports.yaml",
+      "sha256": "da26d4c7affecb3396cd688ff572dc7f3fce535ef2494f8499eea4ea00b837f3",
+      "size": 1509
+    },
+    {
+      "path": "spec/registry/topics.yaml",
+      "sha256": "0d6c7fcfaa7506b887ad5f99d73446fe003ecd3716b7bb96b3635ad39fe41443",
+      "size": 33443
+    },
+    {
+      "path": "spec/rust/Cargo.toml",
+      "sha256": "9937e086daac140ce9e7da4a7f1b42167bf6b6f6c1e65e3eac27ae8ea4743d7b",
+      "size": 203
+    },
+    {
+      "path": "spec/rust/build.rs",
+      "sha256": "ba9e0bba518daa0f13111d80fc446ca9a8c0d62e5f471b7cf656917efd723987",
+      "size": 3762
+    },
+    {
+      "path": "spec/rust/src/lib.rs",
+      "sha256": "cf92c2c539c6288578b7e49a4be452a518ab95c8bebb82567263591e7a81f365",
+      "size": 713
+    },
+    {
+      "path": "spec/rust/tests/contract_tests.rs",
+      "sha256": "1cb81ec35c0bc9a91573f72984cf988999989b227a6c6167f9e8ef9834e077f6",
+      "size": 8488
+    },
+    {
+      "path": "spec/scripts/codegen_cpp.py",
+      "sha256": "b259d65a85e0c0f5e6010cdd0ecd89f6ea56677bcb92a70eabe7f0b252184c3b",
+      "size": 48299
+    },
+    {
+      "path": "spec/scripts/codegen_python.py",
+      "sha256": "434127bda03d0be6f9a6bb7fc241d0aad3b7ace6f6d473492fb4ac1782257660",
+      "size": 31505
+    },
+    {
+      "path": "spec/scripts/codegen_rust.py",
+      "sha256": "3b59044eef61b7f552be8f7a608c53ebb7401e7c98c0c641c4750fd8fac473c8",
+      "size": 37566
+    },
+    {
+      "path": "spec/scripts/compute_schema_hash.py",
+      "sha256": "62aea744f4087206ccf1f601400e1122bc1ef9d1eb85f69ee57f4179b1f25a17",
+      "size": 4594
+    },
+    {
+      "path": "spec/scripts/contract_model.py",
+      "sha256": "25c2a2e39f33881c2b95840be5e55d52358453b9a280aca3a671e1e88e5676f0",
+      "size": 9420
+    },
+    {
+      "path": "spec/scripts/gen_contracts.py",
+      "sha256": "ff33b07004317fd894166d9dd4240fe6bbe631c7df24d793baa3099d74474024",
+      "size": 3711
+    },
+    {
+      "path": "spec/scripts/gen_fault_codes.py",
+      "sha256": "a99b15fee3a4e2014182553b1955ae4ad89532edaa4591342b9651e5c18af1b6",
+      "size": 29116
+    },
+    {
+      "path": "spec/scripts/proto_parser.py",
+      "sha256": "4a66059ca915d5be71b7fcc7b592d402146447d8d20154e2d561f6fc7e595914",
+      "size": 24978
+    }
+  ],
+  "generated_files": [
+    "CMakeLists.txt",
+    "Cargo.toml"
+  ],
+  "languages": [
+    "cpp",
+    "python",
+    "rust"
+  ],
+  "name": "shidou_sdk",
+  "protocol_major": 4,
+  "schema_hash": "82bdf3a2c9f3d16fb8770c6c0f4998e64277a5036885321f253df31bf0d3d33c",
+  "schema_version": 1,
+  "sdk_version": "4.0.0-rc.4",
+  "spec_semver": "4.0.0"
+}

@@ -1,0 +1,61 @@
+// proto/shidou/v1/app.proto
+syntax = "proto3";
+package shidou.v1;
+
+enum AppInstallState {
+  APP_INSTALL_STATE_UNSPECIFIED   = 0;
+  APP_INSTALL_STATE_NOT_INSTALLED = 1;
+  APP_INSTALL_STATE_INSTALLING    = 2;
+  APP_INSTALL_STATE_INSTALLED     = 3;
+  APP_INSTALL_STATE_UPDATING      = 4;
+  APP_INSTALL_STATE_UNINSTALLING  = 5;
+}
+
+enum AppRuntimeState {
+  APP_RUNTIME_STATE_UNSPECIFIED    = 0;
+  APP_RUNTIME_STATE_STOPPED        = 1;
+  APP_RUNTIME_STATE_STARTING       = 2;
+  APP_RUNTIME_STATE_RUNNING_IDLE   = 3;
+  APP_RUNTIME_STATE_RUNNING_ACTIVE = 4;
+  APP_RUNTIME_STATE_PAUSED         = 5;
+  APP_RUNTIME_STATE_STOPPING       = 6;
+  APP_RUNTIME_STATE_CRASHED        = 7;
+  APP_RUNTIME_STATE_QUARANTINED    = 8;
+}
+
+message AppRuntimeSnapshot {
+  string app_id                   = 1;
+  string kind                     = 2; // "capability" | "control_plugin"
+  string version                  = 3;
+  AppInstallState install_state   = 4;
+  AppRuntimeState runtime_state   = 5;
+  uint32 held_lease_group_mask    = 6;
+  repeated string exclusive_slots = 7;
+  float cpu_usage_pct             = 8;
+  float memory_rss_mb             = 9;
+  uint32 memory_max_mb            = 10;
+  uint32 crash_count              = 11;
+  uint32 last_fault_code          = 12;
+  bool auto_start_on_boot         = 13;
+}
+
+message AppFleetState {
+  uint64 mono_time_ns                  = 1;
+  uint32 app_slice_budget_mb           = 2; // 1843 (1.8 GiB)
+  uint32 app_slice_reserved_mb         = 3;
+  repeated AppRuntimeSnapshot apps     = 4;
+}
+
+message AppInstallRequest      { string upload_session_id = 1; bool auto_commit = 2; }
+message AppLifecycleRequest    { string app_id = 1; bool cascade = 2; bool purge_data = 3; }
+message AppSetAutoStartRequest { string app_id = 1; bool enabled = 2; }
+message AppSetParamRequest     { string app_id = 1; string params_json = 2; }
+message AppManifestResponse    { string app_id = 1; string manifest_yaml = 2; }
+message AppPermissionsResponse {
+  string app_id                       = 1;
+  repeated string motion_lease_groups = 2;
+  repeated string zenoh_subscribe     = 3;
+  repeated string zenoh_publish       = 4;
+  repeated string rpc_provide         = 5;
+  repeated string rpc_call            = 6;
+}

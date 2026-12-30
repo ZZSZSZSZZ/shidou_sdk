@@ -1,0 +1,91 @@
+// proto/shidou/v1/rpc.proto
+syntax = "proto3";
+package shidou.v1;
+
+import "shidou/v1/common.proto";
+import "shidou/v1/options.proto";
+
+message RequestIdentity {
+  uint64 request_id      = 1; // 客户端会话内单调请求号
+  string trace_id        = 2; // UUIDv7 / 16-hex 全链路追踪 ID（空由入口自动生成）
+  string idempotency_key = 3; // 可选确定性幂等键（60s 128 槽 LRU 去重）
+  uint64 mono_time_ns    = 4; // 发送方单调时间戳
+}
+
+message CallerAuth {
+  string subject     = 1; // 网关/UDS 边界注入的调用方标识或 cgroup app_id
+  string role        = 2; // "viewer" | "admin"
+  string auth_source = 3; // "gateway_lan_tls" | "gateway_cloud_mtls" | "uds_peercred" | "uds_cgroup"
+}
+
+message LeaseToken {
+  string lease_id    = 1;
+  uint64 epoch       = 2; // 单调代际号，防旧指令乱序复活
+  uint32 group_mask  = 3; // ActuatorGroupBit 位掩码
+  string owner_id    = 4;
+  string executor_id = 5; // 直控时同 owner_id；委托时为 "shidou_control"
+  bytes  lease_mac   = 6 [(shidou.v1.sensitive) = true]; // 16B HMAC 校验码（审计自动脱敏）
+}
+
+enum PayloadEncoding {
+  PAYLOAD_ENCODING_UNSPECIFIED = 0; // 未显式指定时按 PROTOBUF 解释
+  PAYLOAD_ENCODING_PROTOBUF    = 1;
+  PAYLOAD_ENCODING_JSON        = 2;
+}
+
+message CallPolicy {
+  int32  priority   = 1; // 0=normal, 10=high, >=100=safety/estop/renew_lease (快通道)
+  uint32 timeout_ms = 2; // 默认 2000 ms，硬上限 10000 ms
+}
+
+message RpcRequest {
+  RequestIdentity identity    = 1;
+  CallerAuth      caller_auth = 2; // 仅信任边界注入，服务端拒绝未认证来源
+  LeaseToken      lease       = 3;
+  CallPolicy      policy      = 4;
+  bytes           payload     = 5; // 载荷硬上限 4 MiB
+  bytes           binary_blob = 6;
+  PayloadEncoding encoding    = 7;
+}
+
+message ActionHandle {
+  string action_id    = 1; // 进度流: shidou/telemetry/action/{action_id}
+  string state        = 2; // ACCEPTED | RUNNING | SUCCEEDED | CANCELED | FAILED
+  float  progress_pct = 3; // 0.0–100.0
+  string detail       = 4;
+}
+
+message RpcStatus {
+  int32  code             = 1; // 见下表唯一错误码分配
+  uint32 fault_code       = 2; // 关联 32-bit 故障码
+  string fault_short_code = 3; // 如 "MOT-TMP-010"
+  string message          = 4;
+  string hint_zh          = 5;
+  bool   retryable        = 6;
+}
+
+message RpcResponse {
+  RequestIdentity identity    = 1;
+  RpcStatus       status      = 2;
+  bytes           payload     = 3;
+  bytes           binary_blob = 4;
+  PayloadEncoding encoding    = 5;
+  uint32          latency_us  = 6;
+}
+
+message HandshakeInfo {
+  string spec_semver         = 1; // 如 "4.0.0"
+  uint32 protocol_major      = 2; // 4
+  string schema_hash         = 3; // 64-hex SHA-256
+  string sn                  = 4; // SHIDOU-SN-v2（默认）或 SHIDOU-SN-v1（兼容），如 "SD-7K4M-9P2X-3Q"
+  string alias               = 5;
+  string hardware_sku        = 6; // 如 "S1_DUAL_7X7_CHASSIS"
+  string core_version        = 7;
+  BuildProfile build_profile = 8;
+  uint64 boot_mono_ns        = 9;
+}
+
+message ActionStatusRequest { string action_id = 1; }
+message ActionCancelRequest { string action_id = 1; string reason = 2; }
+message ActionListRequest   { bool include_finished = 1; }
+message ActionListResponse  { repeated ActionHandle actions = 1; }

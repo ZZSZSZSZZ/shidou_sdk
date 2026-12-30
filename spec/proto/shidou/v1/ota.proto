@@ -1,0 +1,56 @@
+// proto/shidou/v1/ota.proto
+syntax = "proto3";
+package shidou.v1;
+
+message OtaUploadInitRequest {
+  string mode             = 1; // "full" | "delta" (一期实现 full，预留 delta)
+  string artifact_kind    = 2; // "bundle" | "spkg" | "fwpack" | "dev_overlay"
+  uint64 total_size       = 3;
+  uint32 chunk_size       = 4; // 默认 4194304 (4 MiB)
+  string artifact_sha256  = 5;
+  string filename         = 6;
+}
+message OtaUploadInitResponse {
+  string session_id              = 1;
+  uint32 chunk_count             = 2;
+  repeated uint32 received_chunks = 3; // 断点续传已接收索引
+}
+message OtaUploadChunkRequest {
+  string session_id   = 1;
+  uint32 chunk_index  = 2;
+  string chunk_sha256 = 3;
+  bytes  data         = 4; // <= 4 MiB（HTTP :8443 与 RPC 双通道同构）
+}
+message OtaUploadChunkResponse { uint32 chunk_index = 1; bool accepted = 2; }
+message OtaFinalizeRequest  { string session_id = 1; }
+message OtaFinalizeResponse { string staged_path = 1; bool signature_ok = 2; string manifest_json = 3; }
+
+message OtaJobPrepareRequest {
+  string session_id           = 1;
+  string downgrade_ticket_b64 = 2; // 可选单机绑定降级票据
+}
+message OtaJobPrepareResponse { string job_id = 1; string action_id = 2; }
+message OtaJobCommitRequest   { string job_id = 1; }
+message OtaJobCancelRequest   { string job_id = 1; }
+message OtaJobStatusRequest   { string job_id = 1; }
+message OtaRollbackRequest    { string reason = 1; }
+message OtaUsbApplyRequest    { string mount_path = 1; string bundle_rel_path = 2; }
+
+message OtaJobStatus {
+  string job_id      = 1;
+  string state       = 2; // 见 07 §6.1 全状态机枚举名
+  string active_track = 3; // "core" | "apps" | "firmware"
+  float progress_pct = 4;
+  string detail      = 5;
+  uint32 fault_code  = 6;
+}
+
+message OtaVersionInventory {
+  string active_slot            = 1; // "slot_a" | "slot_b" | "rescue"
+  string core_version           = 2;
+  uint64 security_epoch         = 3;
+  bool pending_verify           = 4;
+  uint32 root_key_version       = 5;
+  map<string, string> app_versions = 6;
+  map<string, string> fw_versions  = 7; // "<bus>:<id>" -> version
+}
