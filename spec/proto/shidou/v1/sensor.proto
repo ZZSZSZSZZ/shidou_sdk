@@ -1,0 +1,92 @@
+// proto/shidou/v1/sensor.proto
+syntax = "proto3";
+package shidou.v1;
+
+import "shidou/v1/common.proto";
+
+// 指向只读 0640 /dev/shm 传感器帧池的 24 字节轻量描述符
+message ShmLoanRef {
+  string pool_name   = 1; // 如 "shidou_sensor_cam_head_color"
+  uint32 slot_index  = 2;
+  uint64 epoch       = 3; // 防止 ABA 覆写校验
+  uint32 data_offset = 4;
+  uint32 data_len    = 5;
+}
+
+message ImuSample {
+  uint64 mono_time_ns      = 1; // 对齐至 CLOCK_MONOTONIC_RAW
+  uint64 hw_timestamp_ns   = 2;
+  string sensor_id         = 3;
+  Vector3 linear_accel     = 4; // m/s^2
+  Vector3 angular_velocity = 5; // rad/s
+  Quaternion orientation   = 6; // 可选内部融合姿态
+}
+
+message WrenchStamped {
+  uint64 mono_time_ns = 1;
+  string sensor_id    = 2;
+  string frame_id     = 3;
+  Wrench wrench       = 4;
+}
+
+message PointCloud2 {
+  uint64 mono_time_ns = 1;
+  string sensor_id    = 2;
+  string frame_id     = 3;
+  uint32 point_count  = 4;
+  uint32 point_stride = 5; // 固定 24B: float x,y,z,intensity + uint32 offset_ns + uint16 ring + uint16 pad
+  ShmLoanRef shm_ref  = 6; // 板内零拷贝
+  bytes inline_data   = 7; // 仅板外降采样转发时填充
+}
+
+message ImageFrame {
+  uint64 mono_time_ns = 1;
+  string sensor_id    = 2;
+  string frame_id     = 3;
+  uint32 width        = 4;
+  uint32 height       = 5;
+  string encoding     = 6; // "nv12" | "rgb8" | "z16"
+  uint32 stride_bytes = 7;
+  ShmLoanRef shm_ref  = 8;
+  bytes inline_data   = 9;
+}
+
+message TimeSyncStatus {
+  bool ptp_locked         = 1;
+  int64 phc_offset_ns     = 2;
+  double clock_drift_ppm  = 3;
+  double fit_residual_ns  = 4;
+}
+
+message SensorItemHealth {
+  string sensor_id      = 1;
+  string driver_type    = 2; // "imu" | "lidar" | "camera" | "ft" | "gamepad"
+  Freshness freshness   = 3;
+  float actual_hz       = 4;
+  float target_hz       = 5;
+  uint64 dropped_frames = 6;
+  uint32 reconnect_count = 7;
+  string active_profile = 8;
+  uint32 last_fault_code = 9;
+}
+
+message SensorHealth {
+  uint64 mono_time_ns             = 1;
+  TimeSyncStatus time_sync        = 2;
+  repeated SensorItemHealth items = 3;
+}
+
+message SensorProfileRequest { string sensor_id = 1; string profile_name = 2; }
+message SensorRestartRequest { string sensor_id = 1; }
+message SensorListResponse   { repeated SensorItemHealth items = 1; }
+message SensorCalibrationItem {
+  string sensor_id       = 1;
+  string parent_frame_id = 2;
+  string frame_id        = 3;
+  Pose   extrinsic_pose  = 4;
+  repeated double intrinsics_k = 5; // 3x3 相机内参矩阵（行主序）
+  repeated double distortion_d = 6; // 畸变系数
+  string model_name      = 7;       // "pinhole" | "brown_conrady" | "equidistant"
+}
+message SensorCalibrationResponse { repeated SensorCalibrationItem items = 1; }
+message TriggerSyncRequest        { string sensor_id = 1; } // 空表示全传感器同步脉冲

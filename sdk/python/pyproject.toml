@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68", "pyyaml>=6.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shidou-sdk"
+version = "4.0.0rc5"
+description = "Official Python client SDK for Shidou v4 gateways (TLS 1.3, leases, streaming, asset cache)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+native = ["nanobind>=2.0"]
+
+[tool.setuptools]
+packages = ["shidou_sdk"]
+
+[tool.setuptools.package-data]
+shidou_sdk = ["_native*.so", "_native*.pyd", "_native*.dylib"]

@@ -1,0 +1,11 @@
+[package]
+name = "shidou-spec"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+build = "build.rs"
+
+[lib]
+name = "shidou_spec"
+path = "src/lib.rs"

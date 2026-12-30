@@ -1,0 +1,631 @@
+schema_version: 1
+# 32-bit encoding: numeric = (severity << 28) | (domain_id << 20) | (subsystem_id << 16) | number
+encoding:
+  severity_bits: 4
+  domain_bits: 8
+  subsystem_bits: 4
+  number_bits: 16
+severities:
+  1: INFO
+  2: WARN
+  3: ERROR
+  4: CRITICAL
+domains:
+  MOT: 0x01
+  SAF: 0x02
+  LSE: 0x03
+  CTL: 0x04
+  SEN: 0x05
+  MOD: 0x06
+  SYS: 0x07
+  OTA: 0x08
+  APP: 0x09
+codes:
+  - code: "MOT-CAN-001"
+    domain: "MOT"
+    domain_id: 0x01
+    subsystem: "CAN"
+    subsystem_id: 0x1
+    number: 1
+    severity: 3
+    numeric: 0x30110001
+    action_policy: "STOP_GROUP_FAULT"
+    title_zh: "CAN 接收错误计数超限"
+    hint_zh: "检查对应 CAN 线束终端 120Ω 电阻与接插件接触"
+  - code: "MOT-CAN-002"
+    domain: "MOT"
+    domain_id: 0x01
+    subsystem: "CAN"
+    subsystem_id: 0x1
+    number: 2
+    severity: 4
+    numeric: 0x40110002
+    action_policy: "ESTOP"
+    title_zh: "CAN 发送连续失败 / Bus-Off"
+    hint_zh: "检查总线短路、供电及对应 CAN 口线束，排除后清除故障"
+  - code: "MOT-DRV-001"
+    domain: "MOT"
+    domain_id: 0x01
+    subsystem: "DRV"
+    subsystem_id: 0x2
+    number: 1
+    severity: 3
+    numeric: 0x30120001
+    action_policy: "STOP_GROUP_FAULT"
+    title_zh: "电机驱动上报硬件故障"
+    hint_zh: "查看原厂码 `raw_vendor_code`，检查负载堵转与电源"
+  - code: "MOT-DRV-002"
+    domain: "MOT"
+    domain_id: 0x01
+    subsystem: "DRV"
+    subsystem_id: 0x2
+    number: 2
+    severity: 3
+    numeric: 0x30120002
+    action_policy: "STOP_GROUP_FAULT"
+    title_zh: "电机通信失联超时"
+    hint_zh: "检查该电机供电与 CAN 线束，切勿带电插拔"
+  - code: "MOT-DRV-003"
+    domain: "MOT"
+    domain_id: 0x01
+    subsystem: "DRV"
+    subsystem_id: 0x2
+    number: 3
+    severity: 3
+    numeric: 0x30120003
+    action_policy: "STOP_GROUP_FAULT"
+    title_zh: "电机使能超时 (>500ms)"
+    hint_zh: "检查电机供电及抱闸电路，重试单组使能"
+  - code: "MOT-DRV-004"
+    domain: "MOT"
+    domain_id: 0x01
+    subsystem: "DRV"
+    subsystem_id: 0x2
+    number: 4
+    severity: 3
+    numeric: 0x30120004
+    action_policy: "STOP_GROUP_FAULT"
+    title_zh: "停机超时强制失能 (>1000ms)"
+    hint_zh: "检查机械卡滞或驱动响应延迟，导出黑匣子分析"
+  - code: "MOT-DRV-005"
+    domain: "MOT"
+    domain_id: 0x01
+    subsystem: "DRV"
+    subsystem_id: 0x2
+    number: 5
+    severity: 3
+    numeric: 0x30120005
+    action_policy: "STOP_GROUP_FAULT"
+    title_zh: "电机掉线或意外退回失能"
+    hint_zh: "严禁自动重使能；排查供电瞬断或线束松动后手动清错使能"
+  - code: "MOT-TMP-009"
+    domain: "MOT"
+    domain_id: 0x01
+    subsystem: "TMP"
+    subsystem_id: 0x3
+    number: 9
+    severity: 2
+    numeric: 0x20130009
+    action_policy: "WARN_DERATE"
+    title_zh: "关节绕组高温预警 (>75°C)"
+    hint_zh: "系统已降额限速；建议暂停重载任务并检查散热风道"
+  - code: "MOT-TMP-010"
+    domain: "MOT"
+    domain_id: 0x01
+    subsystem: "TMP"
+    subsystem_id: 0x3
+    number: 10
+    severity: 4
+    numeric: 0x4013000A
+    action_policy: "ESTOP"
+    title_zh: "关节绕组/驱动过温跳闸 (≥90°C/85°C)"
+    hint_zh: "立即停止作业冷却至 <65°C，检查负载与风扇"
+  - code: "MOT-LIM-001"
+    domain: "MOT"
+    domain_id: 0x01
+    subsystem: "LIM"
+    subsystem_id: 0x4
+    number: 1
+    severity: 3
+    numeric: 0x30140001
+    action_policy: "STOP_GROUP_FAULT"
+    title_zh: "关节触及软/硬位置限位"
+    hint_zh: "检查任务目标位姿，低速移回安全行程内后清错"
+  - code: "MOT-LIM-002"
+    domain: "MOT"
+    domain_id: 0x01
+    subsystem: "LIM"
+    subsystem_id: 0x4
+    number: 2
+    severity: 3
+    numeric: 0x30140002
+    action_policy: "STOP_GROUP_FAULT"
+    title_zh: "关节超速或跟踪误差超限"
+    hint_zh: "检查负载阻力或轨迹速度配置，清除故障后降速重测"
+  - code: "MOT-LIM-003"
+    domain: "MOT"
+    domain_id: 0x01
+    subsystem: "LIM"
+    subsystem_id: 0x4
+    number: 3
+    severity: 3
+    numeric: 0x30140003
+    action_policy: "STOP_HOLD"
+    title_zh: "首帧或逐周期目标跳变拦截 (防飞车)"
+    hint_zh: "上层目标与当前位置偏差过大，已拦截保位；请先对齐当前位再重发"
+  - code: "MOT-LIM-004"
+    domain: "MOT"
+    domain_id: 0x01
+    subsystem: "LIM"
+    subsystem_id: 0x4
+    number: 4
+    severity: 3
+    numeric: 0x30140004
+    action_policy: "STOP_HOLD"
+    title_zh: "使能位置守卫拒接"
+    hint_zh: "初始目标与当前实测位置不一致，请核对控制源后重新使能"
+  - code: "MOT-LIM-005"
+    domain: "MOT"
+    domain_id: 0x01
+    subsystem: "LIM"
+    subsystem_id: 0x4
+    number: 5
+    severity: 3
+    numeric: 0x30140005
+    action_policy: "STOP_HOLD"
+    title_zh: "高频指令安全看门狗超时"
+    hint_zh: "检查控制端连接质量与帧率，系统已平滑停稳保位"
+  - code: "SAF-EST-001"
+    domain: "SAF"
+    domain_id: 0x02
+    subsystem: "EST"
+    subsystem_id: 0x1
+    number: 1
+    severity: 4
+    numeric: 0x40210001
+    action_policy: "ESTOP"
+    title_zh: "物理急停或 STO 硬件触发"
+    hint_zh: "确认现场安全后顺时针旋起急停按钮，再执行 ClearFault"
+  - code: "SAF-EST-002"
+    domain: "SAF"
+    domain_id: 0x02
+    subsystem: "EST"
+    subsystem_id: 0x1
+    number: 2
+    severity: 4
+    numeric: 0x40210002
+    action_policy: "ESTOP"
+    title_zh: "软件远程急停触发"
+    hint_zh: "核查审计日志急停发起方，确认安全后执行 ClearFault"
+  - code: "SAF-WDT-001"
+    domain: "SAF"
+    domain_id: 0x02
+    subsystem: "WDT"
+    subsystem_id: 0x2
+    number: 1
+    severity: 4
+    numeric: 0x40220001
+    action_policy: "ESTOP"
+    title_zh: "`shidou_motion` 实时心跳丢失"
+    hint_zh: "导出黑匣子与售后诊断包，排查实时核异常或进程崩溃"
+  - code: "SAF-PWR-001"
+    domain: "SAF"
+    domain_id: 0x02
+    subsystem: "PWR"
+    subsystem_id: 0x3
+    number: 1
+    severity: 4
+    numeric: 0x40230001
+    action_policy: "ESTOP"
+    title_zh: "动力母线过压/欠压保护"
+    hint_zh: "检查外部直流电源输出电压与供电线缆接触"
+  - code: "SAF-BMS-004"
+    domain: "SAF"
+    domain_id: 0x02
+    subsystem: "BMS"
+    subsystem_id: 0x4
+    number: 4
+    severity: 3
+    numeric: 0x30240004
+    action_policy: "STOP_GROUP_FAULT"
+    title_zh: "电池低电量保护（未来电池机型）"
+    hint_zh: "请立即接入外部充电器并待电量恢复至安全阈值以上"
+  - code: "LSE-DEN-001"
+    domain: "LSE"
+    domain_id: 0x03
+    subsystem: "DEN"
+    subsystem_id: 0x1
+    number: 1
+    severity: 2
+    numeric: 0x20310001
+    action_policy: "DROP_AUDIT"
+    title_zh: "无有效租约或越权下发控制指令"
+    hint_zh: "检查是否存在多客户端争抢，请先合法申请目标组 Lease"
+  - code: "LSE-EXP-002"
+    domain: "LSE"
+    domain_id: 0x03
+    subsystem: "EXP"
+    subsystem_id: 0x1
+    number: 2
+    severity: 2
+    numeric: 0x20310002
+    action_policy: "STOP_HOLD"
+    title_zh: "控制租约超时过期"
+    hint_zh: "控制端未按 300ms 续约或已断开，系统已平滑保持姿态"
+  - code: "CTL-COL-001"
+    domain: "CTL"
+    domain_id: 0x04
+    subsystem: "COL"
+    subsystem_id: 0x1
+    number: 1
+    severity: 3
+    numeric: 0x30410001
+    action_policy: "STOP_HOLD"
+    title_zh: "检测到自碰撞或环境碰撞风险"
+    hint_zh: "调整目标位姿或路点，避免连杆干涉"
+  - code: "CTL-IK-002"
+    domain: "CTL"
+    domain_id: 0x04
+    subsystem: "IK"
+    subsystem_id: 0x2
+    number: 2
+    severity: 2
+    numeric: 0x20420002
+    action_policy: "REJECT_PLAN"
+    title_zh: "目标位姿不可达或接近奇异点"
+    hint_zh: "检查目标是否在工作空间内并适当放宽姿态约束"
+  - code: "CTL-POL-001"
+    domain: "CTL"
+    domain_id: 0x04
+    subsystem: "POL"
+    subsystem_id: 0x3
+    number: 1
+    severity: 3
+    numeric: 0x30430001
+    action_policy: "STOP_HOLD"
+    title_zh: "策略模型张量维度断言或推理异常"
+    hint_zh: "核对 `.spkg` 策略包与当前机型 DOF/观测维度是否匹配"
+  - code: "SEN-PTP-002"
+    domain: "SEN"
+    domain_id: 0x05
+    subsystem: "PTP"
+    subsystem_id: 0x1
+    number: 2
+    severity: 2
+    numeric: 0x20510002
+    action_policy: "DEGRADED"
+    title_zh: "LiDAR PTP 时钟失锁"
+    hint_zh: "检查网线与 `ptp4l` 状态，SLAM 精度可能受影响"
+  - code: "SEN-CAM-003"
+    domain: "SEN"
+    domain_id: 0x05
+    subsystem: "CAM"
+    subsystem_id: 0x2
+    number: 3
+    severity: 2
+    numeric: 0x20520003
+    action_policy: "DEGRADED"
+    title_zh: "相机掉线或帧率异常重连中"
+    hint_zh: "检查 USB/GMSL 线缆连接，已局部隔离不影响电机"
+  - code: "SEN-IMU-001"
+    domain: "SEN"
+    domain_id: 0x05
+    subsystem: "IMU"
+    subsystem_id: 0x3
+    number: 1
+    severity: 3
+    numeric: 0x30530001
+    action_policy: "DEGRADED"
+    title_zh: "IMU 采样中断"
+    hint_zh: "检查 IMU 物理连接并执行 `shidouctl sensor restart imu0`"
+  - code: "MOD-CAL-001"
+    domain: "MOD"
+    domain_id: 0x06
+    subsystem: "CAL"
+    subsystem_id: 0x1
+    number: 1
+    severity: 4
+    numeric: 0x40610001
+    action_policy: "FAULT"
+    title_zh: "标定验签失败、更换电机或编码器丢圈"
+    hint_zh: "管理员切入 `MAINTENANCE(CALIBRATING)` 重新核对零偏标定"
+  - code: "MOD-WIR-002"
+    domain: "MOD"
+    domain_id: 0x06
+    subsystem: "WIR"
+    subsystem_id: 0x2
+    number: 2
+    severity: 4
+    numeric: 0x40620002
+    action_policy: "FAIL_FAST"
+    title_zh: "CAN 总线 `(bus, is_ext, id)` 冲突"
+    hint_zh: "修正机型档案或 `hw_wiring.yaml` 中的重复电机 ID 后重启"
+  - code: "SYS-CFG-001"
+    domain: "SYS"
+    domain_id: 0x07
+    subsystem: "CFG"
+    subsystem_id: 0x1
+    number: 1
+    severity: 2
+    numeric: 0x20710001
+    action_policy: "FALLBACK_DEFAULT"
+    title_zh: "分域覆写文件损坏已自动回退"
+    hint_zh: "运行 `shidouctl doctor --diff-overrides` 核对恢复后的参数"
+  - code: "SYS-IDN-001"
+    domain: "SYS"
+    domain_id: 0x07
+    subsystem: "IDN"
+    subsystem_id: 0x2
+    number: 1
+    severity: 4
+    numeric: 0x40720001
+    action_policy: "FAULT"
+    title_zh: "设备签名身份与 `soc_uid` 不匹配"
+    hint_zh: "禁止克隆盘跨机使用；售后换板请联系原厂工装重签 `identity.sig`"
+  - code: "SYS-DSK-001"
+    domain: "SYS"
+    domain_id: 0x07
+    subsystem: "DSK"
+    subsystem_id: 0x3
+    number: 1
+    severity: 2
+    numeric: 0x20730001
+    action_policy: "DISK_CLEANUP"
+    title_zh: "`/var` 磁盘占用超过 85% 水位"
+    hint_zh: "系统已自动清理旧黑匣子与暂存区；建议导出并清理历史地图"
+  - code: "SYS-DSK-002"
+    domain: "SYS"
+    domain_id: 0x07
+    subsystem: "DSK"
+    subsystem_id: 0x3
+    number: 2
+    severity: 3
+    numeric: 0x30730002
+    action_policy: "PAUSE_SYS_LOG"
+    title_zh: "`/var` 磁盘占用超过 95% 紧急水位"
+    hint_zh: "已停写普通运行日志誓保审计与 OTA 账本，请立即清理 `/var/lib/shidou/maps`"
+  - code: "SYS-SVC-002"
+    domain: "SYS"
+    domain_id: 0x07
+    subsystem: "SVC"
+    subsystem_id: 0x4
+    number: 2
+    severity: 4
+    numeric: 0x40740002
+    action_policy: "ESTOP"
+    title_zh: "核心实时服务连续崩溃熔断"
+    hint_zh: "已停止盲目拉起并触发安全保护，请导出售后诊断包"
+  - code: "SYS-TMP-001"
+    domain: "SYS"
+    domain_id: 0x07
+    subsystem: "TMP"
+    subsystem_id: 0x5
+    number: 1
+    severity: 2
+    numeric: 0x20750001
+    action_policy: "THERMAL_OFFLOAD"
+    title_zh: "RK3576 SoC 高温 (≥82°C) 触发 App 卸载"
+    hint_zh: "非关键插件已下迁 A53 核以保实时核频率，请检查主控散热"
+  - code: "OTA-SIG-001"
+    domain: "OTA"
+    domain_id: 0x08
+    subsystem: "SIG"
+    subsystem_id: 0x1
+    number: 1
+    severity: 3
+    numeric: 0x30810001
+    action_policy: "REJECT_OTA"
+    title_zh: "升级包 2 级 Ed25519 验签失败"
+    hint_zh: "确认升级包来源合法且未损坏，已拒绝安装并记审计"
+  - code: "OTA-EPK-002"
+    domain: "OTA"
+    domain_id: 0x08
+    subsystem: "EPK"
+    subsystem_id: 0x1
+    number: 2
+    severity: 3
+    numeric: 0x30810002
+    action_policy: "REJECT_OTA"
+    title_zh: "目标版本低于当前 `security_epoch` 拒降级"
+    hint_zh: "若确需现场排障回退，请向原厂申请单机 `DowngradeTicket`"
+  - code: "OTA-FW-003"
+    domain: "OTA"
+    domain_id: 0x08
+    subsystem: "FW"
+    subsystem_id: 0x2
+    number: 3
+    severity: 3
+    numeric: 0x30820003
+    action_policy: "HOLD_MAINT"
+    title_zh: "电机固件刷写失败或对称组版本不一致"
+    hint_zh: "保持维护态并重刷异常节点直至同组版本一致，切勿强制退出"
+  - code: "APP-QRN-001"
+    domain: "APP"
+    domain_id: 0x09
+    subsystem: "QRN"
+    subsystem_id: 0x1
+    number: 1
+    severity: 3
+    numeric: 0x30910001
+    action_policy: "QUARANTINE"
+    title_zh: "L4 插件 60s 内连续崩溃已自动隔离"
+    hint_zh: "执行 `shidouctl app logs <id>` 查看崩溃栈，修复升级后重置"
+  - code: "APP-PRM-002"
+    domain: "APP"
+    domain_id: 0x09
+    subsystem: "PRM"
+    subsystem_id: 0x2
+    number: 2
+    severity: 2
+    numeric: 0x20920002
+    action_policy: "DROP_AUDIT"
+    title_zh: "L4 插件越权访问未声明硬件组或话题"
+    hint_zh: "核查插件 `app.manifest.yaml` 权限清单并检查异常调用"
+  - code: "APP-MEM-003"
+    domain: "APP"
+    domain_id: 0x09
+    subsystem: "MEM"
+    subsystem_id: 0x3
+    number: 3
+    severity: 2
+    numeric: 0x20930003
+    action_policy: "REJECT_START"
+    title_zh: "启动插件超出 1.8 GB 内存预算上限"
+    hint_zh: "请先停止非必需运行中插件后再启动目标插件"
+rpc_status_codes:
+  - name: "RPC_OK"
+    code: 0
+    category: "success"
+    retryable: false
+    cli_exit_code: 0
+    description_zh: "成功"
+  - name: "RPC_ERR_TIMEOUT"
+    code: 1001
+    category: "transport"
+    retryable: true
+    cli_exit_code: 1
+    description_zh: "调用超时"
+  - name: "RPC_ERR_PAYLOAD_TOO_LARGE"
+    code: 1002
+    category: "transport"
+    retryable: false
+    cli_exit_code: 1
+    description_zh: "超过 4 MB 载荷硬上限"
+  - name: "RPC_ERR_DECODE_FAILED"
+    code: 1003
+    category: "transport"
+    retryable: false
+    cli_exit_code: 1
+    description_zh: "Protobuf / JSON 解码失败"
+  - name: "RPC_ERR_METHOD_NOT_FOUND"
+    code: 1004
+    category: "transport"
+    retryable: false
+    cli_exit_code: 1
+    description_zh: "未知 RPC 方法或模块未启用"
+  - name: "RPC_ERR_PROTOCOL_MISMATCH"
+    code: 1005
+    category: "transport"
+    retryable: false
+    cli_exit_code: 1
+    description_zh: "`protocol_major` 不兼容"
+  - name: "RPC_ERR_OVERLOADED"
+    code: 1008
+    category: "transport"
+    retryable: true
+    cli_exit_code: 1
+    description_zh: "慢通道满载（`max_inflight=16`）"
+  - name: "RPC_ERR_FORBIDDEN"
+    code: 2001
+    category: "auth_lease"
+    retryable: false
+    cli_exit_code: 2
+    description_zh: "`viewer` 禁写或 L4 ACL 越权"
+  - name: "RPC_ERR_LEASE_REQUIRED"
+    code: 2002
+    category: "auth_lease"
+    retryable: false
+    cli_exit_code: 2
+    description_zh: "写/控接口缺少有效 `LeaseToken`"
+  - name: "RPC_ERR_LEASE_DENIED"
+    code: 2003
+    category: "auth_lease"
+    retryable: false
+    cli_exit_code: 2
+    description_zh: "目标组已被他人占用（载荷含持有者信息）"
+  - name: "RPC_ERR_LEASE_EXPIRED"
+    code: 2004
+    category: "auth_lease"
+    retryable: false
+    cli_exit_code: 2
+    description_zh: "租约已过期或 `epoch` 陈旧"
+  - name: "RPC_ERR_SIGNATURE_INVALID"
+    code: 2005
+    category: "auth_lease"
+    retryable: false
+    cli_exit_code: 2
+    description_zh: "Ed25519 签名或 `security_epoch` 校验失败"
+  - name: "RPC_ERR_DEV_PROFILE_REQUIRED"
+    code: 2006
+    category: "auth_lease"
+    retryable: false
+    cli_exit_code: 2
+    description_zh: "仅 `--profile=dev` 镜像允许此操作"
+  - name: "RPC_ERR_INVALID_ARGUMENT"
+    code: 3001
+    category: "state_argument"
+    retryable: false
+    cli_exit_code: 3
+    description_zh: "参数越界/Schema 校验失败"
+  - name: "RPC_ERR_INVALID_STATE"
+    code: 3002
+    category: "state_argument"
+    retryable: false
+    cli_exit_code: 3
+    description_zh: "当前 FSM 状态不允许（如 `ESTOP`/`MAINTENANCE`）"
+  - name: "RPC_ERR_REQUIRES_ALL_DISABLED"
+    code: 3003
+    category: "state_argument"
+    retryable: false
+    cli_exit_code: 3
+    description_zh: "存在未失能执行器组，拒绝热替换/维护/停服"
+  - name: "RPC_ERR_PROTECTED_SERVICE"
+    code: 3004
+    category: "state_argument"
+    retryable: false
+    cli_exit_code: 3
+    description_zh: "禁止远程 `stop`/`disable` 受保护服务"
+  - name: "RPC_ERR_MEMORY_BUDGET_EXCEEDED"
+    code: 3005
+    category: "state_argument"
+    retryable: false
+    cli_exit_code: 3
+    description_zh: "启动 `.spkg` 超出 `shidou-app.slice` 1.8 GB 上限"
+  - name: "RPC_ERR_STORAGE_INSUFFICIENT"
+    code: 3006
+    category: "state_argument"
+    retryable: false
+    cli_exit_code: 3
+    description_zh: "`/var` 空闲空间不满足 `2*bundle + 1GB`"
+  - name: "RPC_ERR_DEPENDENCY_UNMET"
+    code: 3007
+    category: "state_argument"
+    retryable: false
+    cli_exit_code: 3
+    description_zh: "插件依赖未满足或存在反向依赖未停"
+  - name: "RPC_ERR_COLLISION_DETECTED"
+    code: 3008
+    category: "state_argument"
+    retryable: false
+    cli_exit_code: 3
+    description_zh: "规划期或执行期自碰撞/环境碰撞拦截"
+  - name: "RPC_ERR_BUSY"
+    code: 3009
+    category: "state_argument"
+    retryable: true
+    cli_exit_code: 3
+    description_zh: "`SystemMutationLease` 被其他变更事务占用"
+  - name: "RPC_ERR_HARDWARE_FAULT"
+    code: 4001
+    category: "hardware_safety"
+    retryable: false
+    cli_exit_code: 4
+    description_zh: "电机驱动/总线/传感器硬件故障"
+  - name: "RPC_ERR_SAFETY_TRIPPED"
+    code: 4002
+    category: "hardware_safety"
+    retryable: false
+    cli_exit_code: 4
+    description_zh: "触发 STO / SafetyGuard / Step-Jump 拦截"
+  - name: "RPC_ERR_FLASH_FAILED"
+    code: 4003
+    category: "hardware_safety"
+    retryable: false
+    cli_exit_code: 4
+    description_zh: "Track 3 固件刷写或校验失败"
+  - name: "RPC_ERR_INTERNAL"
+    code: 4004
+    category: "hardware_safety"
+    retryable: false
+    cli_exit_code: 1
+    description_zh: "未预期内部错误（强制附具体 `message` 与 `trace_id`）"

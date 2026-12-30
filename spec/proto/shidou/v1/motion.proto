@@ -1,0 +1,182 @@
+// proto/shidou/v1/motion.proto
+syntax = "proto3";
+package shidou.v1;
+
+import "shidou/v1/common.proto";
+
+enum ActuatorState {
+  ACTUATOR_STATE_UNSPECIFIED = 0;
+  ACTUATOR_STATE_DISABLED    = 1;
+  ACTUATOR_STATE_ENABLING    = 2;
+  ACTUATOR_STATE_ENABLED     = 3;
+  ACTUATOR_STATE_DISABLING   = 4;
+  ACTUATOR_STATE_FAULT       = 5;
+  ACTUATOR_STATE_COMM_LOST   = 6;
+}
+
+message ActuatorFeedbackItem {
+  uint32 motor_id            = 1;
+  string joint_name          = 2;
+  uint32 group_bit           = 3;
+  ActuatorState state        = 4;
+  ControlMode active_mode    = 5;
+  double position            = 6; // 关节空间 SI: rad 或 m (推杆) 或 0..1 (夹爪)
+  double velocity            = 7; // rad/s 或 m/s
+  double torque              = 8; // Nm 或 N
+  double motor_raw_position  = 9; // 扣除零偏前的原始电机轴读数（供标定与黑匣子）
+  float temp_winding_c       = 10;
+  float temp_driver_c        = 11;
+  float bus_voltage_v        = 12;
+  uint32 raw_vendor_fault    = 13;
+  bool unexpected_disable    = 14;
+  bool drive_reboot_detected = 15;
+}
+
+message ActuatorFeedback {
+  uint64 mono_time_ns                = 1;
+  uint64 tick_seq                    = 2;
+  SystemMode system_mode             = 3;
+  MaintenanceSubmode maint_submode   = 4;
+  repeated ActuatorFeedbackItem items = 5;
+}
+
+message ActuatorCommandItem {
+  uint32 motor_id     = 1;
+  ControlMode mode    = 2;
+  double target_pos   = 3; // CSP / PP / MIT q_des (ignored in DAMPING)
+  double target_vel   = 4; // VEL / MIT / CSP vel_ff / DAMPING dq_des
+  double target_tau   = 5; // MIT / CSP / VEL tau_ff (ignored in DAMPING)
+  double kp           = 6; // MIT kp (ignored in DAMPING)
+  double kd           = 7; // MIT / DAMPING kd
+  double max_accel    = 8; // 兼容字段：未提供 limits.max_accel 时生效
+  MotionLimits limits = 9; // 轴 A：全模式统一约束包络（可选）
+}
+
+message JointCapability {
+  uint32 motor_id       = 1;
+  string joint_name     = 2;
+  string group_name     = 3;
+  string driver         = 4;
+  bool   has_brake      = 5;
+  bool   continuous     = 6;
+  double soft_lower     = 7;
+  double soft_upper     = 8;
+  double max_vel        = 9;
+  double max_torque     = 10;
+  double default_accel  = 11;
+  double default_mit_kp = 12;
+  double default_mit_kd = 13;
+  double mit_kp_max     = 14;
+  double mit_kd_max     = 15;
+}
+
+message GroupCapability {
+  uint32 group_bit                     = 1;
+  string group_name                    = 2;
+  ControlMode default_mode             = 3;
+  repeated ControlMode supported_modes = 4;
+  repeated ControlMode bumpless_modes  = 5;
+  bool has_brake                       = 6;
+  repeated JointCapability joints      = 7;
+}
+
+message CapabilitiesResponse {
+  string model_code               = 1;
+  string variant                  = 2;
+  repeated GroupCapability groups = 3;
+}
+
+message ActuatorCommand {
+  uint64 sequence                  = 1; // 从 1 单调递增，永不为 0
+  uint64 lease_epoch               = 2;
+  uint32 group_mask                = 3;
+  uint64 sender_mono_ns            = 4;
+  uint32 crc32                     = 5;
+  repeated ActuatorCommandItem items = 6;
+}
+
+message MotionGroupStatus {
+  uint32 group_bit        = 1;
+  string group_name       = 2;
+  GroupState state        = 3;
+  ControlMode active_mode = 4;
+  uint32 active_fault_code = 5;
+  string active_fault_short = 6;
+}
+
+message MotionSummary {
+  uint64 mono_time_ns                = 1;
+  SystemMode system_mode             = 2;
+  MaintenanceSubmode maint_submode   = 3;
+  CalibrationState calibration_state = 4;
+  bool park_before_disable           = 5;
+  repeated MotionGroupStatus groups  = 6;
+  repeated ActuatorFeedbackItem joints = 7;
+}
+
+message ThermalStatus {
+  uint64 mono_time_ns           = 1;
+  float soc_temp_c              = 2;
+  float npu_temp_c              = 3;
+  float max_motor_temp_c        = 4;
+  string hottest_joint_name     = 5;
+  uint32 thermal_throttle_level = 6; // 0=正常, 1=≥75°C限app/NPU, 2=≥82°C下迁A53
+}
+
+// motion RPC 载荷
+message EnableRequest          { uint32 group_mask = 1; ControlMode initial_mode = 2; }
+message SwitchModeRequest      { uint32 group_mask = 1; ControlMode target_mode = 2; }
+message DisableRequest         { uint32 group_mask = 1; bool immediate = 2; } // immediate=true 跳过 park_before_disable
+message EstopRequest           { string reason = 1; }                          // 永远无视 park_before_disable，0延迟断能
+message ClearFaultRequest      { string reason = 1; }
+message ClearGroupFaultRequest { uint32 group_mask = 1; string reason = 2; }
+message MaintenanceRequest     { MaintenanceSubmode submode = 1; string reason = 2; }
+
+message SetSoftLimitRequest {
+  string joint_name          = 1;
+  optional double lower      = 2;
+  optional double upper      = 3;
+  optional double hard_lower = 4;
+  optional double hard_upper = 5;
+}
+message SetTorqueLimitRequest {
+  string joint_name         = 1;
+  optional double max_torque = 2;
+  optional double max_vel    = 3;
+}
+message SetParkBeforeDisableRequest { bool enabled = 1; }
+
+// 软件零偏标定 RPC 与持久化文件 (/var/lib/shidou/calibration/<sn>.cal.pb)
+message CalibrateStartRequest {
+  uint64 joint_mask    = 1; // 64-bit 位掩码选择待标定关节
+  bool zero_torque_assist = 2;
+}
+message CalibrateStepRequest {
+  string joint_name        = 1;
+  double reference_joint_q = 2; // 当前机械工装/基准对应的期望关节角（默认 0.0）
+}
+message CalibrateStepResponse {
+  string joint_name        = 1;
+  double motor_raw_q       = 2;
+  double computed_offset   = 3;
+  bool within_physical_range = 4;
+}
+message CalibrateCommitRequest   { string operator_note = 1; }
+message CalibrateRollbackRequest { string reason = 1; }
+
+message JointCalibrationEntry {
+  string joint_name          = 1;
+  uint32 motor_id            = 2;
+  double zero_offset         = 3; // 软件叠加零偏（默认 0.0）
+  double ref_motor_raw_q     = 4; // 标定瞬间原始编码器读数
+  string motor_hw_serial     = 5; // 电机硬件序列号（若驱动支持）
+}
+
+message CalibrationRecord {
+  uint32 schema_version                 = 1; // 1
+  string sn                             = 2;
+  string model_code                     = 3;
+  uint64 calibrated_wall_ns             = 4;
+  repeated JointCalibrationEntry joints = 5;
+  bytes hmac_or_sig                     = 6; // OP-TEE HUK HMAC-SHA256 防篡改签名
+}

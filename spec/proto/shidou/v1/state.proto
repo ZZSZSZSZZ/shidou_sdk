@@ -1,0 +1,110 @@
+// proto/shidou/v1/state.proto
+syntax = "proto3";
+package shidou.v1;
+
+import "shidou/v1/common.proto";
+import "shidou/v1/lease.proto";
+import "shidou/v1/motion.proto";
+import "shidou/v1/sensor.proto";
+import "shidou/v1/control.proto";
+import "shidou/v1/app.proto";
+
+message DomainFreshness {
+  string domain        = 1; // "motion" | "safety" | "sensor" | "control" | "sys" | "gateway"
+  Freshness freshness  = 2;
+  uint64 last_update_mono_ns = 3;
+}
+
+message PowerStatus {
+  uint64 mono_time_ns   = 1;
+  string power_source   = 2; // "EXTERNAL_DC" | "BATTERY" | "UNKNOWN"
+  bool battery_present  = 3; // 当前 RK3576 机型锁定 false；未来电池机型为 true
+  float bus_voltage_v   = 4;
+  float bus_current_a   = 5;
+  optional float soc_pct = 6;       // battery_present=false 时不填
+  optional float battery_temp_c = 7;
+  bool estop_hw_asserted = 8;
+  bool sto_relay_engaged = 9;
+}
+
+message ServiceHealth {
+  string service_name    = 1;
+  string systemd_state   = 2; // "active" | "activating" | "failed" | "inactive"
+  bool sd_ready          = 3;
+  uint32 restart_count   = 4;
+  float cpu_pct          = 5;
+  float rss_mb           = 6;
+  string protection_tier = 7; // "protected" | "safety_interlocked" | "controllable"
+}
+
+message DirtyOverrideItem {
+  string target     = 1; // 服务名 / app_id / "model_override" / "hw_wiring"
+  string sha256     = 2;
+  string pushed_by  = 3;
+  uint64 pushed_wall_ns = 4;
+  string git_commit = 5;
+  bool persistent   = 6;
+}
+
+message ServiceFleetState {
+  uint64 mono_time_ns                      = 1;
+  BuildProfile build_profile               = 2;
+  BuildIntegrity build_integrity           = 3;
+  bool model_override_active               = 4;
+  repeated DirtyOverrideItem dirty_overrides = 5;
+  repeated ServiceHealth services          = 6;
+}
+
+message FaultEvent {
+  string incident_id       = 1; // 全局唯一事件 ID (UUIDv7)
+  string root_incident_id  = 2; // 200ms 窗口根因 ID（自身为根因时等于 incident_id）
+  bool is_root_cause       = 3;
+  string event_type        = 4; // "RAISED" | "CLEARED" | "BLACKBOX_LINKED"
+  uint32 fault_code        = 5; // 32-bit 紧凑码
+  string fault_short_code  = 6; // 如 "MOT-TMP-010"
+  uint32 severity          = 7; // 1=INFO, 2=WARN(S1), 3=ERROR(S2), 4=CRITICAL(S3)
+  string source_service    = 8;
+  string entity_id         = 9; // 如 "joint:left_joint_4" / "app:shidou.cap.nav"
+  uint32 raw_vendor_code   = 10;
+  string title_zh          = 11;
+  string detail            = 12;
+  string hint_zh           = 13;
+  string trace_id          = 14;
+  string app_id            = 15; // APP 域必填
+  uint64 mono_time_ns      = 16;
+  uint64 wall_time_ns      = 17;
+  uint32 occurrence_count  = 18;
+  string blackbox_file     = 19; // 关联的 .sbb 文件名
+}
+
+message RecoveryStep {
+  uint32 order      = 1;
+  string step_id    = 2; // 如 "release_hw_estop" | "clear_group_fault" | "enable_group"
+  string title_zh   = 3;
+  string action_rpc = 4; // 可选一键执行 RPC，如 "shidou/rpc/motion/clear_group_fault"
+  string target     = 5;
+}
+
+message RobotGlobalState {
+  uint64 mono_time_ns                     = 1;
+  uint64 wall_time_ns                     = 2;
+  string sn                               = 3;
+  string alias                            = 4;
+  string hardware_sku                     = 5;
+  SystemHealth system_health              = 6;
+  string active_summary_zh                = 7;
+  repeated DomainFreshness freshness      = 8;
+  MotionSummary motion                    = 9;
+  PowerStatus power                       = 10;
+  ThermalStatus thermal                   = 11;
+  SensorHealth sensors                    = 12;
+  ControlStatus control                   = 13;
+  OwnershipSnapshot ownership             = 14;
+  ServiceFleetState services              = 15;
+  repeated AppRuntimeSnapshot installed_apps = 16;
+  repeated FaultEvent active_faults       = 17;
+  repeated RecoveryStep recovery_guide    = 18;
+  float var_disk_used_pct                 = 19;
+  float mem_used_mb                       = 20;
+  float mem_total_mb                      = 21;
+}

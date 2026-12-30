@@ -1,0 +1,50 @@
+// proto/shidou/v1/lease.proto
+syntax = "proto3";
+package shidou.v1;
+
+import "shidou/v1/common.proto";
+import "shidou/v1/rpc.proto";
+
+message LeaseAcquireRequest {
+  uint32 group_mask          = 1; // ActuatorGroupBit 位掩码
+  ControlMode requested_mode = 2; // 目标组控制模式
+  string delegate_to         = 3; // 空=直控；委托经控制引擎时填 "shidou_control"
+  string display_name        = 4; // 人类可读占用名（如 "shidou_host@192.168.1.50" / "shidou.cap.nav"）
+  uint32 ttl_ms              = 5; // 请求租期（默认 1000，允许区间 [500, 3000]）
+}
+
+message LeaseHolderInfo {
+  uint32 group_bit    = 1;
+  string lease_id     = 2;
+  uint64 epoch        = 3;
+  string owner_id     = 4;
+  string executor_id  = 5;
+  string display_name = 6;
+  ControlMode mode    = 7;
+  uint64 held_ms      = 8; // 已占用时长
+  uint64 remaining_ms = 9; // 距离过期剩余 TTL
+}
+
+message LeaseAcquireResponse {
+  LeaseToken token              = 1; // 成功时返回 owner_token（委托时无直写权限）
+  uint32 granted_ttl_ms         = 2;
+  repeated LeaseHolderInfo conflicts = 3; // 失败(2003)时返回冲突组当前持有者供礼貌接管提示
+}
+
+message LeaseRenewRequest  { LeaseToken token = 1; }
+message LeaseRenewResponse { uint64 remaining_ms = 1; uint64 server_mono_ns = 2; }
+message LeaseReleaseRequest  { LeaseToken token = 1; }
+message LeaseReleaseResponse { bool released = 1; }
+
+message ForcePreemptRequest {
+  uint32 group_mask = 1; // 待剥夺组位掩码
+  string reason     = 2; // 强制审计原因
+}
+message ForcePreemptResponse {
+  repeated LeaseHolderInfo preempted = 1;
+}
+
+message OwnershipSnapshot {
+  uint64 mono_time_ns              = 1;
+  repeated LeaseHolderInfo holders = 2;
+}

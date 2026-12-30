@@ -1,0 +1,61 @@
+// proto/shidou/v1/log.proto
+syntax = "proto3";
+package shidou.v1;
+
+enum LogLevel {
+  LOG_LEVEL_UNSPECIFIED = 0;
+  LOG_LEVEL_DEBUG       = 1;
+  LOG_LEVEL_INFO        = 2;
+  LOG_LEVEL_WARN        = 3;
+  LOG_LEVEL_ERROR       = 4;
+  LOG_LEVEL_CRITICAL    = 5;
+}
+
+message LogEntry {
+  uint64 mono_time_ns = 1;
+  uint64 wall_time_ns = 2;
+  LogLevel level      = 3;
+  string service      = 4;
+  string thread_name  = 5;
+  string trace_id     = 6;
+  uint32 fault_code   = 7;
+  string message      = 8;
+  string kv_json      = 9; // 可选结构化键值 JSON
+}
+
+message LogBatch { repeated LogEntry entries = 1; uint32 dropped_count = 2; }
+
+message QueryLogsRequest {
+  string service     = 1; // 空=全部
+  LogLevel min_level = 2;
+  string trace_id    = 3;
+  uint64 since_wall_ns = 4;
+  uint32 limit       = 5; // 默认 200，上限 2000
+  bool include_tier2_mem = 6;
+}
+message QueryLogsResponse { repeated LogEntry entries = 1; }
+message SetLogLevelRequest { string service = 1; LogLevel level = 2; bool persist = 3; }
+message SetTelemetryRateRequest { uint32 motion_hz = 1; } // [10, 50]
+
+message BlackboxTrigger { string reason = 1; string root_incident_id = 2; }
+message BlackboxMeta {
+  string filename         = 1; // <sn>_<ts>_<fault>.sbb
+  uint64 size_bytes       = 2;
+  uint64 created_wall_ns  = 3;
+  string root_incident_id = 4;
+  string fault_short_code = 5;
+  string reason           = 6;
+}
+message BlackboxIndex { repeated BlackboxMeta archives = 1; uint64 total_bytes = 2; }
+message FaultHistoryRequest {
+  uint64 since_wall_ns = 1;
+  uint32 min_severity  = 2;
+  uint32 limit         = 3; // 默认 200，上限 2000
+}
+message FaultHistoryResponse {
+  repeated string entries_json = 1; // 兼容 JSONL 归档与 FaultEvent 解析（避免循环依赖 state.proto）
+}
+message FreezeBlackboxRequest      { string reason = 1; }
+message ExportBlackboxRequest      { string filename = 1; }
+message DiagnosticsResponse        { string summary_json = 1; }
+message ExportSupportBundleRequest { uint32 max_blackboxes = 1; bool include_tier2_logs = 2; }
